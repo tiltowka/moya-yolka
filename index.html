@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Моя Ёлка — зимняя сказка 🎄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-outfit="classic">
+<div id="app">
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="moon"></div>
+  <div id="stars" class="stars"></div>
+  <div id="snow" class="snow"></div>
+  <div class="hill h1"></div>
+  <div class="hill h2"></div>
+
+  <button id="btnLang" class="corner tl" title="Язык">RU</button>
+  <div class="corner-stack tr">
+    <button id="btnSound" class="corner" title="Звук">🔊</button>
+    <button id="btnTop" class="corner" title="Рейтинг">🏆</button>
+  </div>
+
+  <main class="stage">
+    <div class="tree-wrap">
+      <h1 class="hero">Ёлка, которую<span>наряжают друзья</span></h1>
+      <svg id="treeSvg" viewBox="0 0 560 680" role="img" aria-label="Новогодняя ёлка">
+        <defs>
+          <linearGradient id="tierA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="stA1"/><stop offset="1" class="stA2"/>
+          </linearGradient>
+          <linearGradient id="tierB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="stB1"/><stop offset="1" class="stB2"/>
+          </linearGradient>
+          <radialGradient id="starGrad" cx="50%" cy="38%" r="72%">
+            <stop offset="0" class="stS1"/><stop offset="0.6" class="stS2"/><stop offset="1" class="stS3"/>
+          </radialGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#4a2e17"/><stop offset="0.55" stop-color="#7a5230"/><stop offset="1" stop-color="#4a2e17"/>
+          </linearGradient>
+          <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="3.6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="starGlow" x="-90%" y="-90%" width="280%" height="280%">
+            <feGaussianBlur stdDeviation="9" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="bulbGlow" x="-120%" y="-120%" width="340%" height="340%">
+            <feGaussianBlur stdDeviation="4.5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id="snowClip"><rect x="371" y="412" width="190" height="230" rx="14"/></clipPath>
+        </defs>
+        <g id="groundShadow"></g>
+        <g id="treeShape"></g>
+        <g id="treeSnow"></g>
+        <g id="treeLights"></g>
+        <g id="staticOrns"></g>
+        <g id="decorLayer"></g>
+        <g id="ornLayer"></g>
+        <g id="giftsLayer"></g>
+        <g id="snowmanSlot"></g>
+        <g id="starLayer"></g>
+      </svg>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card">
+        <svg class="garland" viewBox="0 0 420 34" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M6 8 Q60 30 110 12 T215 14 T320 12 T414 8" fill="none" stroke="rgba(205,228,255,.45)" stroke-width="2"/>
+          <g filter="url(#bulbGlow)">
+            <circle class="lt1" cx="36" cy="19" r="6"/><circle class="lt2" cx="78" cy="23" r="6"/>
+            <circle class="lt3" cx="120" cy="17" r="6"/><circle class="lt4" cx="162" cy="19" r="6"/>
+            <circle class="lt5" cx="205" cy="21" r="6"/><circle class="lt1" cx="250" cy="19" r="6"/>
+            <circle class="lt2" cx="293" cy="21" r="6"/><circle class="lt3" cx="336" cy="17" r="6"/>
+            <circle class="lt4" cx="378" cy="19" r="6"/>
+          </g>
+        </svg>
+        <div id="cardContent" class="card-content"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-x" id="modalClose">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
