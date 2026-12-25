@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body data-outfit="classic">
 <div id="app">
@@ -34,53 +34,57 @@
 
   <div class="fx fx-santa" aria-hidden="true">
     <div class="santa">
-      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 420 120">
-<defs>
- <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f26750"/><stop offset="1" stop-color="#9e2433"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#e8b84e"/><stop offset="1" stop-color="#a76524"/></linearGradient>
- <linearGradient id="antler" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff0a3"/><stop offset="1" stop-color="#bf782c"/></linearGradient>
- <radialGradient id="dust"><stop stop-color="#fff3a7" stop-opacity=".9"/><stop offset="1" stop-color="#f6ca63" stop-opacity="0"/></radialGradient>
- <g id="deer" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M7 43q9-9 23-7l12 8 15 0-4 8-18-2-9 12-5-2 5-13q-12 2-20-1z" fill="#9d5436" stroke="#603723" stroke-width="1.5"/>
-  <path d="M41 43q8-2 12-9l7-1 7 5-8 5-8 7" fill="#b97449" stroke="#603723" stroke-width="1.5"/>
-  <path d="M61 35l5 1-1 3-5 1z" fill="#b52d34" stroke="#f4c767" stroke-width="1"/>
-  <path d="M22 56l-2 16m9-14-1 15m24-22 4 20m-12-18 1 19" fill="none" stroke="#5d392b" stroke-width="2.7"/>
-  <path d="M60 31q2-9-2-15m2 5q-7-2-9-8m9 12q7-3 10-9m-9 7q-1-8 3-12m-5 15q8 1 12 6" fill="none" stroke="url(#antler)" stroke-width="2.7"/>
-  <path d="M8 41q-6-7-10-4m-1 0 4-4m-4 4 1 5" fill="none" stroke="#653a2a" stroke-width="2"/>
-  <circle cx="58" cy="36" r="1.3" fill="#fff4d1" stroke="none"/>
- </g>
- <g id="spark" fill="#fff0ab"><path d="M0-5 1.4-1.4 5 0 1.4 1.4 0 5-1.4 1.4-5 0-1.4-1.4z"/></g>
-</defs>
-<!-- drifting stardust wake -->
-<path d="M392 84q-50-24-99-13t-95 0" fill="none" stroke="#e6bb65" stroke-width="1" stroke-dasharray="1 6" opacity=".65"/>
-<g opacity=".9"><circle cx="396" cy="76" r="12" fill="url(#dust)"/><circle cx="341" cy="49" r="9" fill="url(#dust)"/><circle cx="304" cy="86" r="8" fill="url(#dust)"/><use xlink:href="#spark" x="389" y="69"/><use xlink:href="#spark" x="335" y="53"/><use xlink:href="#spark" x="283" y="72"/><use xlink:href="#spark" x="251" y="93"/><circle cx="367" cy="101" r="1.5" fill="#fff1ab"/><circle cx="321" cy="33" r="1.3" fill="#fff1ab"/></g>
-<!-- three leaping reindeer, facing left -->
-<g transform="translate(3 5) scale(.83)"><use xlink:href="#deer"/></g>
-<g transform="translate(63 1) scale(.88)"><use xlink:href="#deer"/></g>
-<g transform="translate(125 6) scale(.9)"><use xlink:href="#deer"/></g>
-<!-- traces and reins -->
-<path d="M49 49Q100 36 163 52M106 47Q145 41 191 52M177 46Q194 43 215 51" fill="none" stroke="#d7a648" stroke-width="1.6"/>
-<path d="M48 51l14 8m44-10 12 10m45-7 12 9" stroke="#e7bb5c" stroke-width="1" fill="none"/>
-<!-- sleigh runners -->
-<path d="M190 92q35 13 79 9 23-2 39-16m-112 12q-12 8-31 4-7-2-3-7 5-6 17-2" fill="none" stroke="url(#gold)" stroke-width="3"/>
-<path d="M195 86q-8 12-2 15m103-18 9 5" fill="none" stroke="#e4b54e" stroke-width="2"/>
-<!-- sleigh body -->
-<path d="M187 58q13 5 22 6h85q13 0 21-7l-7 21q-4 11-17 11h-74q-20-1-29-12z" fill="url(#red)" stroke="#6e2530" stroke-width="2"/>
-<path d="M194 76q33 7 104 1" fill="none" stroke="#f3ca68" stroke-width="3"/>
-<path d="M205 61v22m69-22v20" stroke="#f3c660" stroke-width="2"/>
-<path d="M188 57q-2-8 3-15 4-5 9-1l4 15" fill="#d9a64a" stroke="#704526" stroke-width="1.5"/>
-<!-- gift sack and parcels -->
-<path d="M250 49q-3-16 12-18 14 2 13 17l-2 8h-21z" fill="#27624b" stroke="#153d33" stroke-width="1.5"/><path d="M251 41q11 5 23 0" fill="none" stroke="#e2bd5e" stroke-width="2"/>
-<path d="M231 48h18v13h-18z" fill="#245b88" stroke="#173c60"/><path d="M238 48h4v13h-4z" fill="#e8c15e"/><path d="M230 46h20v4h-20z" fill="#d9ad54"/>
-<!-- Santa silhouette and face -->
-<path d="M216 48q2-15 17-16 13 0 18 12l8 13h-29q-9-2-14-9z" fill="#b52939" stroke="#75202e" stroke-width="1.5"/>
-<path d="M219 45q7 8 21 8l5 7h-28q-6-4-7-10z" fill="#f5eee0" stroke="#cabda4" stroke-width="1.2"/>
-<path d="M224 31q-9-10-3-20 4 5 11 4 10 0 15 9l-5 6q-8-4-18 1z" fill="#d92e3c" stroke="#80202b" stroke-width="1.5"/>
-<path d="M221 24q9 2 20-1" fill="none" stroke="#fff4e2" stroke-width="4" stroke-linecap="round"/>
-<circle cx="235" cy="31" r="8" fill="#f1c99b" stroke="#b98260" stroke-width="1"/><circle cx="238" cy="30" r="1" fill="#382c27"/><path d="M232 35q4 3 8 0" fill="none" stroke="#8f3a38" stroke-width="1"/>
-<path d="M229 37q-8 2-9 11 8 7 19 2l2-8q-7 2-12-5z" fill="#fff7e8" stroke="#c5b9a2" stroke-width="1"/>
-<!-- gold fittings -->
-<circle cx="213" cy="84" r="2" fill="#ffdf82"/><circle cx="286" cy="83" r="2" fill="#ffdf82"/><use xlink:href="#spark" x="190" y="29" transform="scale(.7) translate(81 12)"/>
+      <svg viewBox="0 0 380 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f46a55"/><stop offset="1" stop-color="#b22b3a"/></linearGradient>
+    <linearGradient id="sleighGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe89a"/><stop offset=".5" stop-color="#e8b84e"/><stop offset="1" stop-color="#b87a28"/></linearGradient>
+    <g id="deerC">
+      <path d="M52 59 L73 66 M48 60 L64 73" stroke="#d89963" stroke-width="3.4" stroke-linecap="round"/>
+      <ellipse cx="42" cy="52" rx="23" ry="10.5" fill="#d89963"/>
+      <path d="M29 49 L16 35" stroke="#d89963" stroke-width="8.5" stroke-linecap="round"/>
+      <ellipse cx="11" cy="31" rx="9" ry="6" fill="#d89963"/>
+      <path d="M17 27 Q21 31 17 35" fill="none" stroke="#b97b4a" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="2.6" cy="32" r="2.4" fill="#ff6b6b"/>
+      <path d="M31 59 L12 67 M27 60 L16 73" stroke="#d89963" stroke-width="3.4" stroke-linecap="round"/>
+      <g fill="none" stroke="#ffd166" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 25 L21 13 M16 20 L23 18 M13 25 L8 14 M10 20 L4 19"/>
+      </g>
+      <path d="M62 47 Q69 44 70 51" fill="none" stroke="#d89963" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g fill="#ffe9a8">
+    <circle cx="350" cy="64" r="1.6" opacity=".9"/><circle cx="362" cy="52" r="2.2" opacity=".8"/><circle cx="352" cy="40" r="1.4" opacity=".7"/>
+    <circle cx="368" cy="30" r="1.8" opacity=".65"/><circle cx="354" cy="20" r="1.2" opacity=".6"/><circle cx="372" cy="68" r="1.3" opacity=".55"/>
+    <circle cx="340" cy="30" r="1.3" opacity=".65"/><circle cx="360" cy="80" r="1.5" opacity=".5"/><circle cx="374" cy="44" r="1.2" opacity=".5"/>
+  </g>
+  <path d="M342 72 Q366 52 358 24" fill="none" stroke="#ffe9a8" stroke-width="1.8" stroke-dasharray="2 6" stroke-linecap="round" opacity=".55"/>
+  <path d="M78 49 L260 49" stroke="#ffd166" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <use href="#deerC" transform="translate(4,4) scale(.96)"/>
+  <use href="#deerC" transform="translate(88,1) scale(.96)"/>
+  <use href="#deerC" transform="translate(172,4) scale(.96)"/>
+  <g stroke="#ffd166" stroke-width="1.8" stroke-linecap="round" opacity=".9">
+    <path d="M68 51 L68 58"/><path d="M152 49 L152 56"/><path d="M236 51 L236 58"/>
+  </g>
+  <path d="M248 80 Q300 92 344 80 Q358 76 355 64" fill="none" stroke="url(#sleighGold)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M272 74 L272 82 M308 77 L308 85 M336 77 L336 84" stroke="#c9921c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M260 46 Q304 38 334 43 Q348 46 344 62 Q342 74 326 76 L256 76 Q244 70 260 46 Z" fill="url(#sleighRed)" stroke="#8f1f2e" stroke-width="2"/>
+  <path d="M260 46 Q304 38 334 43" fill="none" stroke="url(#sleighGold)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M258 66 L343 66" stroke="url(#sleighGold)" stroke-width="2" opacity=".85"/>
+  <path d="M320 50 Q338 34 352 48 Q356 68 334 70 Q318 66 320 50 Z" fill="#2f7a55" stroke="#1e5a3c" stroke-width="1.5"/>
+  <rect x="330" y="36" width="15" height="15" rx="2" fill="#ffd166"/><rect x="335.5" y="36" width="4" height="15" fill="#ef476f"/>
+  <rect x="344" y="43" width="12" height="13" rx="2" fill="#4cc9f0"/>
+  <path d="M262 62 Q266 38 286 36 Q302 38 304 56 L304 64 L262 64 Z" fill="#d64242"/>
+  <rect x="262" y="58" width="42" height="9" rx="4" fill="#fff"/>
+  <rect x="279" y="54" width="10" height="12" rx="2" fill="#2b2b3a"/>
+  <circle cx="288" cy="25" r="10.5" fill="#ffe0bd"/>
+  <path d="M276 33 Q284 47 294 35 Q300 52 286 58 L275 58 Q264 50 272 37 Z" fill="#fff"/>
+  <path d="M277 20 Q289 3 302 18 L299 24 L278 25 Z" fill="#d64242"/>
+  <rect x="276" y="20" width="26" height="6" rx="3" fill="#fff"/>
+  <circle cx="302" cy="16" r="3.6" fill="#fff"/>
+  <circle cx="293" cy="26" r="1.3" fill="#2b2b3a"/>
+  <path d="M266 50 Q254 42 256 32" fill="none" stroke="#d64242" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="256" cy="31" r="4" fill="#ffe0bd"/>
+  <path d="M256 32 Q244 40 236 52" fill="none" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
 </svg>
     </div>
   </div>
@@ -165,14 +169,10 @@
 
     <div class="card-wrap">
       <div class="card">
-        <svg class="garland" viewBox="0 0 420 34" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M6 8 Q60 30 110 12 T215 14 T320 12 T414 8" fill="none" stroke="rgba(205,228,255,.45)" stroke-width="2"/>
+        <svg class="garland" viewBox="0 0 420 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M8 14 C112 36 300 36 408 14" fill="none" stroke="rgba(230,240,255,.65)" stroke-width="2.2" stroke-linecap="round"/>
           <g filter="url(#bulbGlow)">
-            <circle class="lt1" cx="36" cy="19" r="6"/><circle class="lt2" cx="78" cy="23" r="6"/>
-            <circle class="lt3" cx="120" cy="17" r="6"/><circle class="lt4" cx="162" cy="19" r="6"/>
-            <circle class="lt5" cx="205" cy="21" r="6"/><circle class="lt1" cx="250" cy="19" r="6"/>
-            <circle class="lt2" cx="293" cy="21" r="6"/><circle class="lt3" cx="336" cy="17" r="6"/>
-            <circle class="lt4" cx="378" cy="19" r="6"/>
+            <circle class="lt1" cx="31.0" cy="18.3" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="2.2s" begin="-0.0s" repeatCount="indefinite"/></circle><circle cx="31.0" cy="18.3" r="2" fill="#fff" opacity=".9"/><circle class="lt2" cx="67.5" cy="23.3" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="2.7s" begin="-0.3s" repeatCount="indefinite"/></circle><circle cx="67.5" cy="23.3" r="2" fill="#fff" opacity=".9"/><circle class="lt3" cx="111.5" cy="27.3" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="3.2s" begin="-0.6s" repeatCount="indefinite"/></circle><circle cx="111.5" cy="27.3" r="2" fill="#fff" opacity=".9"/><circle class="lt4" cx="158.3" cy="29.7" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="2.2s" begin="-0.9s" repeatCount="indefinite"/></circle><circle cx="158.3" cy="29.7" r="2" fill="#fff" opacity=".9"/><circle class="lt5" cx="206.5" cy="30.5" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="2.7s" begin="-1.2s" repeatCount="indefinite"/></circle><circle cx="206.5" cy="30.5" r="2" fill="#fff" opacity=".9"/><circle class="lt1" cx="254.9" cy="29.7" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="3.2s" begin="-1.5s" repeatCount="indefinite"/></circle><circle cx="254.9" cy="29.7" r="2" fill="#fff" opacity=".9"/><circle class="lt2" cx="302.1" cy="27.3" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="2.2s" begin="-1.8s" repeatCount="indefinite"/></circle><circle cx="302.1" cy="27.3" r="2" fill="#fff" opacity=".9"/><circle class="lt3" cx="346.8" cy="23.3" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="2.7s" begin="-2.1s" repeatCount="indefinite"/></circle><circle cx="346.8" cy="23.3" r="2" fill="#fff" opacity=".9"/><circle class="lt4" cx="384.2" cy="18.3" r="6.2"><animate attributeName="opacity" values=".75;1;.75" dur="3.2s" begin="-2.4s" repeatCount="indefinite"/></circle><circle cx="384.2" cy="18.3" r="2" fill="#fff" opacity=".9"/>
           </g>
         </svg>
         <div id="cardContent" class="card-content"></div>
@@ -189,7 +189,8 @@
   <div id="giftFx" class="gift-fx" aria-hidden="true"></div>
   <div id="toast" class="toast"></div>
 </div>
-<script src="config.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=12"></script>
+<script src="tree_real.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
