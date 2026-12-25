@@ -270,89 +270,20 @@ function giftsSvg() {
 function buildScene() {
   const CX = 250;
   const tiers = [
-    { a: 90, b: 160, w: 42, r: 16 },
-    { a: 128, b: 208, w: 58, r: 18 },
-    { a: 172, b: 258, w: 74, r: 20 },
-    { a: 218, b: 312, w: 92, r: 22 },
-    { a: 268, b: 370, w: 110, r: 24 },
-    { a: 322, b: 434, w: 130, r: 26 },
-    { a: 380, b: 500, w: 150, r: 28 },
-    { a: 440, b: 574, w: 176, r: 31 },
+    { a: 90, b: 160, w: 42, r: 16 }, { a: 128, b: 208, w: 58, r: 18 }, { a: 172, b: 258, w: 74, r: 20 },
+    { a: 218, b: 312, w: 92, r: 22 }, { a: 268, b: 370, w: 110, r: 24 }, { a: 322, b: 434, w: 130, r: 26 },
+    { a: 380, b: 500, w: 150, r: 28 }, { a: 440, b: 574, w: 176, r: 31 },
   ];
-  let shape = `<ellipse cx="268" cy="640" rx="290" ry="34" fill="#e8f4ff"/><ellipse cx="268" cy="636" rx="252" ry="24" fill="#f6fcff"/><ellipse cx="260" cy="634" rx="210" ry="16" fill="rgba(120,165,215,.22)"/>`;
-  shape += `<rect x="${CX - 24}" y="548" width="48" height="88" rx="10" fill="url(#trunkGrad)"/>`;
-  shape += `<path d="M${CX - 24} 552 Q${CX - 12} 566 ${CX - 6} 634 L${CX - 24} 634 Z" fill="rgba(0,0,0,.18)"/>`;
-  let snow = '', lights = '', orns = '', sparkles = '';
-  for (let i = tiers.length - 1; i >= 0; i--) {
-    const t = tiers[i];
-    const grad = i % 2 === 0 ? 'tierA' : 'tierB';
-    const alt = i % 2 === 0 ? 'tierB' : 'tierA';
-    const pathD = `M${CX} ${t.a} C${CX - t.w * 0.36} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.84} ${t.b - 54} ${CX - t.w} ${t.b - 14} L${CX + t.w} ${t.b - 14} C${CX + t.w * 0.84} ${t.b - 54} ${CX + t.w * 0.36} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX} ${t.a} Z`;
-    // тёмная подложка для объёма
-    shape += `<path d="${pathD}" fill="rgba(3,28,20,.35)" transform="translate(5,7)"/>`;
-    shape += `<path d="${pathD}" fill="url(#${grad})"/>`;
-    shape += `<path d="M${CX - 5} ${t.a + 10} C${CX - t.w * 0.3} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.62} ${t.b - 56} ${CX - t.w * 0.8} ${t.b - 24} C${CX - t.w * 0.48} ${t.b - 58} ${CX - t.w * 0.2} ${(t.a + (t.b - t.a) * 0.55).toFixed(1)} ${CX - 5} ${t.a + 10} Z" fill="rgba(255,255,255,.07)"/>`;
-    const r = t.r;
-    const left = CX - t.w + r * 0.5, right = CX + t.w - r * 0.5;
-    const n = Math.max(5, Math.round((right - left) / (r * 0.98)));
-    // пушистые лапы: тень + круги + блики + снег
-    for (let k = 0; k < n; k++) {
-      const cx = left + (right - left) * (k / (n - 1));
-      const cy = t.b - r * 0.26 + Math.sin(k * 1.6 + i) * 2.2;
-      shape += `<circle cx="${cx.toFixed(1)}" cy="${(cy + 5).toFixed(1)}" r="${(r + 2).toFixed(1)}" fill="rgba(3,24,18,.3)"/>`;
-    }
-    for (let k = 0; k < n; k++) {
-      const cx = left + (right - left) * (k / (n - 1));
-      const cy = t.b - r * 0.26 + Math.sin(k * 1.6 + i) * 2.2;
-      shape += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="url(#${grad})"/>`;
-      shape += `<circle cx="${(cx + (k % 2 ? 1 : -1) * r * 0.3).toFixed(1)}" cy="${(cy - r * 0.22).toFixed(1)}" r="${(r * 0.58).toFixed(1)}" fill="url(#${alt})" opacity=".55"/>`;
-      shape += `<ellipse cx="${(cx - r * 0.22).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" rx="${(r * 0.34).toFixed(1)}" ry="${(r * 0.22).toFixed(1)}" fill="rgba(255,255,255,.13)"/>`;
-      snow += `<ellipse class="snowfill" cx="${cx.toFixed(1)}" cy="${(cy - r * 0.6).toFixed(1)}" rx="${(r * 0.58).toFixed(1)}" ry="${(r * 0.24).toFixed(1)}" opacity=".97"/>`;
-      snow += `<ellipse cx="${cx.toFixed(1)}" cy="${(cy - r * 0.7).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.09).toFixed(1)}" fill="#fff" opacity=".92"/>`;
-      if ((k + i) % 3 === 0) snow += `<path d="M${(cx - 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${(cx + 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${cx.toFixed(1)} ${(cy + r * 0.55 + 9 + ((k + i) % 3) * 2).toFixed(1)} Z" fill="#e9f6ff" opacity=".72"/>`;
-    }
-    // боковые пушистые пучки
-    for (const side of [-1, 1]) {
-      const tx = CX + side * (t.w - r * 0.15), ty = t.b - r * 0.18;
-      const tr = r * 0.66;
-      shape += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${tr.toFixed(1)}" fill="url(#${alt})"/>`;
-      snow += `<ellipse class="snowfill" cx="${tx.toFixed(1)}" cy="${(ty - tr * 0.62).toFixed(1)}" rx="${(tr * 0.55).toFixed(1)}" ry="${(tr * 0.24).toFixed(1)}" opacity=".95"/>`;
-    }
-    // гирлянда: провода, бусины, мерцающие лампочки
-    const gy = t.b - r * 1.5;
-    const half = t.w * 0.56;
-    const x0 = CX - half, x1 = CX + half;
-    lights += `<path d="M${x0.toFixed(1)} ${gy.toFixed(1)} Q${CX} ${(gy + 15).toFixed(1)} ${x1.toFixed(1)} ${gy.toFixed(1)}" fill="none" stroke="rgba(6,22,44,.55)" stroke-width="2"/>`;
-    for (let k = 0; k < 10; k++) {
-      const u = (k + 0.5) / 10;
-      const bx = x0 + (x1 - x0) * u;
-      const by = gy + 4 * 15 * u * (1 - u) + 1.5;
-      lights += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.5" fill="#ffe9a8" opacity=".8"/>`;
-    }
-    for (let k = 0; k < 6; k++) {
-      const u = (k + 0.5) / 6;
-      const bx = x0 + (x1 - x0) * u;
-      const by = gy + 4 * 15 * u * (1 - u) + 4;
-      const cls = 'lt' + (1 + ((k + i * 2) % 5));
-      const dur = (2.2 + ((k + i) % 4) * 0.5).toFixed(1);
-      const off = ((k * 0.7 + i * 0.3) % 3).toFixed(1);
-      lights += `<circle class="${cls} lhalo" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="14" filter="url(#bulbGlow)" opacity=".35"><animate attributeName="opacity" values=".12;.6;.12" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle class="${cls}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5.4" filter="url(#bulbGlow)"><animate attributeName="opacity" values=".75;1;.75" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.1" fill="#fff" opacity=".95"/>`;
-    }
-    // статичные украшения на ярусе
-    const ornDefs = [['o1', -0.48, 0.44], ['o2', 0.42, 0.5], ['o3', -0.02, 0.64], ['o4', 0.2, 0.36], ['o1', -0.25, 0.56]];
-    for (let k = 0; k < 3; k++) {
-      const d = ornDefs[(k * 2 + i) % ornDefs.length];
-      const oc = d[0], ox = CX + t.w * d[1] + Math.sin(i * 2.1 + k) * 4, oy = t.a + (t.b - t.a) * d[2];
-      const rad = 5.5 + ((i + k) % 2) * 1.5;
-    }
-  }
-  const sp = [[CX - 86, 176], [CX + 96, 236], [CX - 132, 330], [CX + 144, 410], [CX - 168, 505], [CX + 172, 545], [CX - 40, 88], [CX + 72, 136], [CX - 150, 255], [CX + 154, 330]];
-  sp.forEach((p, i) => { sparkles += `<path d="M${p[0]} ${p[1] - 6} L${p[0] + 1.6} ${p[1] - 1.6} L${p[0] + 6} ${p[1]} L${p[0] + 1.6} ${p[1] + 1.6} L${p[0]} ${p[1] + 6} L${p[0] - 1.6} ${p[1] + 1.6} L${p[0] - 6} ${p[1]} L${p[0] - 1.6} ${p[1] - 1.6} Z" fill="#fff" opacity=".75" class="sparkle" style="animation-delay:-${(i * 0.4).toFixed(1)}s"/>`; });
-  document.getElementById('treeShape').innerHTML = shape;
-  document.getElementById('treeSnow').innerHTML = snow;
-  document.getElementById('treeLights').innerHTML = lights;
+  const ground = `<ellipse cx="255" cy="634" rx="235" ry="17" fill="rgba(70,120,170,.22)"/><ellipse cx="255" cy="630" rx="195" ry="11" fill="rgba(30,70,110,.18)"/>`;
+  const tree = `<g transform="translate(-64,25) scale(1.15,0.92)">${window.TREE_REAL_SVG || ''}</g>`;
+  let sparkles = '';
+  const sp = [[CX - 140, 170], [CX + 150, 235], [CX - 186, 335], [CX + 196, 420], [CX - 214, 505], [CX + 218, 548], [CX - 52, 82], [CX + 88, 128], [CX - 208, 250], [CX + 212, 330]];
+  sp.forEach((pt, i) => { sparkles += `<path d="M${pt[0]} ${pt[1] - 6} L${pt[0] + 1.6} ${pt[1] - 1.6} L${pt[0] + 6} ${pt[1]} L${pt[0] + 1.6} ${pt[1] + 1.6} L${pt[0]} ${pt[1] + 6} L${pt[0] - 1.6} ${pt[1] + 1.6} L${pt[0] - 6} ${pt[1]} L${pt[0] - 1.6} ${pt[1] - 1.6} Z" fill="#fff" opacity=".8" class="sparkle" style="animation-delay:-${(i * 0.4).toFixed(1)}s"/>`; });
+  document.getElementById('treeShape').innerHTML = ground + tree;
+  document.getElementById('treeSnow').innerHTML = '';
+  document.getElementById('treeLights').innerHTML = '';
+  document.getElementById('starLayer').innerHTML = '';
   document.getElementById('staticOrns').innerHTML = sparkles;
-  document.getElementById('starLayer').innerHTML = `<polygon points="${starPts(CX, 64, 42, 18)}" fill="url(#starGrad)" style="stroke:var(--starStroke)" stroke-width="1.5" stroke-linejoin="round" filter="url(#starGlow)"/><polygon points="${starPts(CX, 64, 24, 10)}" fill="#fff" opacity=".28"/>`;
   document.getElementById('themeExtras').innerHTML = buildThemeExtras(CX, tiers);
   document.getElementById('giftsLayer').innerHTML = giftsSvg();
   renderEnvelope();
@@ -538,8 +469,8 @@ function renderDecor(list, animateLast = false) {
   decorLayer.innerHTML = list.map((o, i) => toySvg(o.toy, o.x, o.y, animateLast && i === list.length - 1 ? 'toy-pop' : '')).join('');
 }
 function inTree(x, y) {
-  if (y < 96 || y > 606) return false;
-  const half = Math.min(178, 20 + (y - 92) * 0.38);
+  if (y < 40 || y > 610) return false;
+  const half = Math.min(246, 42 + (y - 70) * 0.45);
   return Math.abs(x - 250) <= half;
 }
 
