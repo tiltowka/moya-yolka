@@ -23,7 +23,8 @@ const S = {
   playResult: null,
   quizLocked: false,
   lastGameId: localStorage.getItem('yolka_last_game') || null,
-  profile: { uid: '', outfits: [], snowman: false, active_outfit: 'classic', snowman_drawing: null },
+  profile: { uid: '', outfits: [], balls: [], snowman: false, active_outfit: 'classic', snowman_drawing: null },
+  playBallStyle: 'classic',
   products: null,
   previewOutfit: null,
   decorMode: false,
@@ -38,11 +39,22 @@ const S = {
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const OUTFIT_LIST = [
   { id: 'classic', name: 'Зимняя сказка', hint: 'снег и луна', c1: '#3cc98a', c2: '#14684a', price: 0 },
-  { id: 'santa', name: 'Дед Мороз летит', hint: 'летящие сани', c1: '#e85858', c2: '#8f1d2c', price: 0 },
-  { id: 'aurora', name: 'Северное сияние', hint: 'волны сияния', c1: '#4fe3d0', c2: '#176c9a', price: 25 },
-  { id: 'royal', name: 'Королевский салют', hint: 'фейерверки', c1: '#c04364', c2: '#4d0f27', price: 35 },
-  { id: 'neon', name: 'Неоновый космос', hint: 'планеты и метеоры', c1: '#2a7bff', c2: '#141a5e', price: 20 },
-  { id: 'ice', name: 'Парад планет', hint: 'парад планет', c1: '#d9f4ff', c2: '#6aa7d4', price: 30 },
+  { id: 'candy', name: 'Пряничная сказка', hint: 'леденцы и пряники', c1: '#4fd88c', c2: '#7a2c3a', price: 0 },
+  { id: 'santa', name: 'Дед Мороз летит', hint: 'сани с оленями', c1: '#e85858', c2: '#8f1d2c', price: 0 },
+  { id: 'aurora', name: 'Северное сияние', hint: 'сияющие сосульки', c1: '#4fe3d0', c2: '#176c9a', price: 25 },
+  { id: 'royal', name: 'Королевский салют', hint: 'сваги, корона, салют', c1: '#c04364', c2: '#4d0f27', price: 35 },
+  { id: 'neon', name: 'Неоновый космос', hint: 'неон, орбита, космос', c1: '#2a7bff', c2: '#141a5e', price: 20 },
+  { id: 'ice', name: 'Парад планет', hint: 'кристаллы и планеты', c1: '#d9f4ff', c2: '#6aa7d4', price: 30 },
+];
+const BALL_STYLES = [
+  { id: 'classic', name: 'Классика', price: 0 },
+  { id: 'gold', name: 'Золотой', price: 0 },
+  { id: 'striped', name: 'Леденец', price: 0 },
+  { id: 'aurora', name: 'Сияние', price: 8 },
+  { id: 'neon', name: 'Неон', price: 10 },
+  { id: 'crystal', name: 'Хрусталь', price: 12 },
+  { id: 'royal', name: 'Корона', price: 12 },
+  { id: 'galaxy', name: 'Галактика', price: 14 },
 ];
 const TOY_LIST = [
   { id: 'ball_red', name: 'Шар', emoji: '🔴' },
@@ -256,45 +268,64 @@ function giftsSvg() {
 function buildScene() {
   const CX = 250;
   const tiers = [
-    { a: 96, b: 172, w: 46, r: 18 },
-    { a: 142, b: 232, w: 64, r: 20 },
-    { a: 196, b: 294, w: 84, r: 22 },
-    { a: 250, b: 358, w: 104, r: 24 },
-    { a: 306, b: 424, w: 126, r: 26 },
-    { a: 366, b: 492, w: 148, r: 29 },
-    { a: 428, b: 570, w: 172, r: 32 },
+    { a: 90, b: 160, w: 42, r: 16 },
+    { a: 128, b: 208, w: 58, r: 18 },
+    { a: 172, b: 258, w: 74, r: 20 },
+    { a: 218, b: 312, w: 92, r: 22 },
+    { a: 268, b: 370, w: 110, r: 24 },
+    { a: 322, b: 434, w: 130, r: 26 },
+    { a: 380, b: 500, w: 150, r: 28 },
+    { a: 440, b: 574, w: 176, r: 31 },
   ];
-  let shape = `<ellipse cx="252" cy="646" rx="248" ry="20" fill="rgba(2,10,28,.35)"/>`;
-  shape += `<rect x="${CX - 24}" y="540" width="48" height="94" rx="10" fill="url(#trunkGrad)"/>`;
-  shape += `<path d="M${CX - 24} 548 Q${CX - 12} 560 ${CX - 6} 634 L${CX - 24} 634 Z" fill="rgba(0,0,0,.18)"/>`;
+  let shape = `<ellipse cx="252" cy="646" rx="252" ry="20" fill="rgba(2,10,28,.35)"/>`;
+  shape += `<rect x="${CX - 24}" y="548" width="48" height="88" rx="10" fill="url(#trunkGrad)"/>`;
+  shape += `<path d="M${CX - 24} 552 Q${CX - 12} 566 ${CX - 6} 634 L${CX - 24} 634 Z" fill="rgba(0,0,0,.18)"/>`;
   let snow = '', lights = '', orns = '', sparkles = '';
   for (let i = tiers.length - 1; i >= 0; i--) {
     const t = tiers[i];
     const grad = i % 2 === 0 ? 'tierA' : 'tierB';
-    shape += `<path d="M${CX} ${t.a} C${CX - t.w * 0.38} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.82} ${t.b - 52} ${CX - t.w} ${t.b - 14} L${CX + t.w} ${t.b - 14} C${CX + t.w * 0.82} ${t.b - 52} ${CX + t.w * 0.38} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX} ${t.a} Z" fill="url(#${grad})"/>`;
-    shape += `<path d="M${CX - 5} ${t.a + 10} C${CX - t.w * 0.3} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.62} ${t.b - 56} ${CX - t.w * 0.78} ${t.b - 24} C${CX - t.w * 0.48} ${t.b - 58} ${CX - t.w * 0.2} ${(t.a + (t.b - t.a) * 0.55).toFixed(1)} ${CX - 5} ${t.a + 10} Z" fill="rgba(255,255,255,.06)"/>`;
+    const alt = i % 2 === 0 ? 'tierB' : 'tierA';
+    const pathD = `M${CX} ${t.a} C${CX - t.w * 0.36} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.84} ${t.b - 54} ${CX - t.w} ${t.b - 14} L${CX + t.w} ${t.b - 14} C${CX + t.w * 0.84} ${t.b - 54} ${CX + t.w * 0.36} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX} ${t.a} Z`;
+    // тёмная подложка для объёма
+    shape += `<path d="${pathD}" fill="rgba(3,28,20,.35)" transform="translate(5,7)"/>`;
+    shape += `<path d="${pathD}" fill="url(#${grad})"/>`;
+    shape += `<path d="M${CX - 5} ${t.a + 10} C${CX - t.w * 0.3} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.62} ${t.b - 56} ${CX - t.w * 0.8} ${t.b - 24} C${CX - t.w * 0.48} ${t.b - 58} ${CX - t.w * 0.2} ${(t.a + (t.b - t.a) * 0.55).toFixed(1)} ${CX - 5} ${t.a + 10} Z" fill="rgba(255,255,255,.07)"/>`;
     const r = t.r;
     const left = CX - t.w + r * 0.5, right = CX + t.w - r * 0.5;
-    const n = Math.max(5, Math.round((right - left) / (r * 1.02)));
+    const n = Math.max(5, Math.round((right - left) / (r * 0.98)));
+    // пушистые лапы: тень + круги + блики + снег
     for (let k = 0; k < n; k++) {
       const cx = left + (right - left) * (k / (n - 1));
       const cy = t.b - r * 0.26 + Math.sin(k * 1.6 + i) * 2.2;
-      const alt = i % 2 === 0 ? 'tierB' : 'tierA';
-      shape += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="url(#${grad})"/>`;
-      shape += `<circle cx="${(cx + (k % 2 ? 1 : -1) * r * 0.28).toFixed(1)}" cy="${(cy - r * 0.18).toFixed(1)}" r="${(r * 0.62).toFixed(1)}" fill="url(#${alt})" opacity=".5"/>`;
-      snow += `<ellipse class="snowfill" cx="${cx.toFixed(1)}" cy="${(cy - r * 0.6).toFixed(1)}" rx="${(r * 0.56).toFixed(1)}" ry="${(r * 0.23).toFixed(1)}" opacity=".97"/>`;
-      snow += `<ellipse cx="${cx.toFixed(1)}" cy="${(cy - r * 0.7).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.09).toFixed(1)}" fill="#fff" opacity=".92"/>`;
-      if ((k + i) % 3 === 0) snow += `<path d="M${(cx - 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${(cx + 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${cx.toFixed(1)} ${(cy + r * 0.55 + 9 + ((k + i) % 3) * 2).toFixed(1)} Z" fill="#e9f6ff" opacity=".7"/>`;
+      shape += `<circle cx="${cx.toFixed(1)}" cy="${(cy + 5).toFixed(1)}" r="${(r + 2).toFixed(1)}" fill="rgba(3,24,18,.3)"/>`;
     }
+    for (let k = 0; k < n; k++) {
+      const cx = left + (right - left) * (k / (n - 1));
+      const cy = t.b - r * 0.26 + Math.sin(k * 1.6 + i) * 2.2;
+      shape += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="url(#${grad})"/>`;
+      shape += `<circle cx="${(cx + (k % 2 ? 1 : -1) * r * 0.3).toFixed(1)}" cy="${(cy - r * 0.22).toFixed(1)}" r="${(r * 0.58).toFixed(1)}" fill="url(#${alt})" opacity=".55"/>`;
+      shape += `<ellipse cx="${(cx - r * 0.22).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" rx="${(r * 0.34).toFixed(1)}" ry="${(r * 0.22).toFixed(1)}" fill="rgba(255,255,255,.13)"/>`;
+      snow += `<ellipse class="snowfill" cx="${cx.toFixed(1)}" cy="${(cy - r * 0.6).toFixed(1)}" rx="${(r * 0.58).toFixed(1)}" ry="${(r * 0.24).toFixed(1)}" opacity=".97"/>`;
+      snow += `<ellipse cx="${cx.toFixed(1)}" cy="${(cy - r * 0.7).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.09).toFixed(1)}" fill="#fff" opacity=".92"/>`;
+      if ((k + i) % 3 === 0) snow += `<path d="M${(cx - 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${(cx + 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${cx.toFixed(1)} ${(cy + r * 0.55 + 9 + ((k + i) % 3) * 2).toFixed(1)} Z" fill="#e9f6ff" opacity=".72"/>`;
+    }
+    // боковые пушистые пучки
+    for (const side of [-1, 1]) {
+      const tx = CX + side * (t.w - r * 0.15), ty = t.b - r * 0.18;
+      const tr = r * 0.66;
+      shape += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${tr.toFixed(1)}" fill="url(#${alt})"/>`;
+      snow += `<ellipse class="snowfill" cx="${tx.toFixed(1)}" cy="${(ty - tr * 0.62).toFixed(1)}" rx="${(tr * 0.55).toFixed(1)}" ry="${(tr * 0.24).toFixed(1)}" opacity=".95"/>`;
+    }
+    // гирлянда: провода, бусины, мерцающие лампочки
     const gy = t.b - r * 1.5;
-    const half = t.w * 0.58;
+    const half = t.w * 0.56;
     const x0 = CX - half, x1 = CX + half;
     lights += `<path d="M${x0.toFixed(1)} ${gy.toFixed(1)} Q${CX} ${(gy + 15).toFixed(1)} ${x1.toFixed(1)} ${gy.toFixed(1)}" fill="none" stroke="rgba(6,22,44,.55)" stroke-width="2"/>`;
-    for (let k = 0; k < 9; k++) {
-      const u = (k + 0.5) / 9;
+    for (let k = 0; k < 10; k++) {
+      const u = (k + 0.5) / 10;
       const bx = x0 + (x1 - x0) * u;
       const by = gy + 4 * 15 * u * (1 - u) + 1.5;
-      lights += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.4" fill="#ffe9a8" opacity=".8"/>`;
+      lights += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.5" fill="#ffe9a8" opacity=".8"/>`;
     }
     for (let k = 0; k < 6; k++) {
       const u = (k + 0.5) / 6;
@@ -305,6 +336,7 @@ function buildScene() {
       const off = ((k * 0.7 + i * 0.3) % 3).toFixed(1);
       lights += `<circle class="${cls}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" filter="url(#softGlow)"><animate attributeName="opacity" values=".55;1;.55" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.6" fill="#fff" opacity=".85"/>`;
     }
+    // статичные украшения на ярусе
     const ornDefs = [['o1', -0.48, 0.44], ['o2', 0.42, 0.5], ['o3', -0.02, 0.64], ['o4', 0.2, 0.36], ['o1', -0.25, 0.56]];
     for (let k = 0; k < 3; k++) {
       const d = ornDefs[(k * 2 + i) % ornDefs.length];
@@ -313,35 +345,164 @@ function buildScene() {
       orns += `<g><line x1="${ox.toFixed(1)}" y1="${(oy - rad - 8).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy - rad - 1).toFixed(1)}" stroke="#e8c979" stroke-width="1.2" opacity=".8"/><circle class="${oc}" cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${rad}" opacity=".96"/><rect x="${(ox - 1.8).toFixed(1)}" y="${(oy - rad - 2.4).toFixed(1)}" width="3.6" height="2.8" rx="1" fill="#e8c979"/><circle cx="${(ox - rad * 0.32).toFixed(1)}" cy="${(oy - rad * 0.32).toFixed(1)}" r="${(rad * 0.28).toFixed(1)}" fill="#fff" opacity=".6"/></g>`;
     }
   }
-  const sp = [[CX - 86, 180], [CX + 96, 240], [CX - 128, 330], [CX + 140, 410], [CX - 162, 505], [CX + 168, 545], [CX - 40, 92], [CX + 70, 138], [CX - 146, 255], [CX + 150, 330]];
+  const sp = [[CX - 86, 176], [CX + 96, 236], [CX - 132, 330], [CX + 144, 410], [CX - 168, 505], [CX + 172, 545], [CX - 40, 88], [CX + 72, 136], [CX - 150, 255], [CX + 154, 330]];
   sp.forEach((p, i) => { sparkles += `<path d="M${p[0]} ${p[1] - 6} L${p[0] + 1.6} ${p[1] - 1.6} L${p[0] + 6} ${p[1]} L${p[0] + 1.6} ${p[1] + 1.6} L${p[0]} ${p[1] + 6} L${p[0] - 1.6} ${p[1] + 1.6} L${p[0] - 6} ${p[1]} L${p[0] - 1.6} ${p[1] - 1.6} Z" fill="#fff" opacity=".75" class="sparkle" style="animation-delay:-${(i * 0.4).toFixed(1)}s"/>`; });
   document.getElementById('treeShape').innerHTML = shape;
   document.getElementById('treeSnow').innerHTML = snow;
   document.getElementById('treeLights').innerHTML = lights;
   document.getElementById('staticOrns').innerHTML = orns + sparkles;
   document.getElementById('starLayer').innerHTML = `<polygon points="${starPts(CX, 64, 42, 18)}" fill="url(#starGrad)" style="stroke:var(--starStroke)" stroke-width="1.5" stroke-linejoin="round" filter="url(#starGlow)"/><polygon points="${starPts(CX, 64, 24, 10)}" fill="#fff" opacity=".28"/>`;
+  document.getElementById('themeExtras').innerHTML = buildThemeExtras(CX, tiers);
   document.getElementById('giftsLayer').innerHTML = giftsSvg();
   renderSnowman();
   renderDecor((S.game && S.game.decor) || S.decorDraft || []);
 }
 
+function buildThemeExtras(CX, tiers) {
+  const snowflake = (x, y, r, col, cls = '') => {
+    let s = `<g class="${cls}">`;
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3;
+      const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+      s += `<line x1="${(x - dx).toFixed(1)}" y1="${(y - dy).toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${(y + dy).toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`;
+      for (const sgn of [-1, 1]) {
+        const bx = x + sgn * dx * 0.62, by = y + sgn * dy * 0.62;
+        for (const da of [-0.7, 0.7]) {
+          const a2 = a + (sgn > 0 ? 0 : Math.PI) + da;
+          s += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + Math.cos(a2) * r * 0.34).toFixed(1)}" y2="${(by + Math.sin(a2) * r * 0.34).toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`;
+        }
+      }
+    }
+    s += `<circle cx="${x}" cy="${y}" r="${(r * 0.16).toFixed(1)}" fill="${col}"/></g>`;
+    return s;
+  };
+  const bow = (x, y, col = '#ef476f') => `<g><path d="M${x} ${y} L${x - 12} ${y - 7} L${x - 12} ${y + 7} Z" fill="${col}"/><path d="M${x} ${y} L${x + 12} ${y - 7} L${x + 12} ${y + 7} Z" fill="${col}"/><circle cx="${x}" cy="${y}" r="3.4" fill="#ffd166"/><path d="M${x - 2} ${y + 3} L${x - 5} ${y + 15} M${x + 2} ${y + 3} L${x + 5} ${y + 15}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  const candyCane = (x, y, h = 26, flip = 1) => {
+    const d = `M${x} ${y} L${x} ${y + h} Q${x} ${y + h + 9} ${x + flip * 8} ${y + h + 9} Q${x + flip * 14} ${y + h + 8} ${x + flip * 14} ${y + h}`;
+    return `<g><path d="${d}" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ef476f" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="6 6"/><path d="${d}" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 12" opacity=".2"/></g>`;
+  };
+  const ginger = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="-11" r="7.5" fill="#b5703b"/><rect x="-8" y="-4" width="16" height="17" rx="7" fill="#b5703b"/><path d="M-7 2 L-17 -2 M7 2 L17 -2 M-5 12 L-11 21 M5 12 L11 21" stroke="#b5703b" stroke-width="5.5" stroke-linecap="round"/><circle cx="-2.6" cy="-12" r="1.3" fill="#fff"/><circle cx="2.6" cy="-12" r="1.3" fill="#fff"/><path d="M-3 -8 Q0 -5.5 3 -8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="0" cy="2" r="1.7" fill="#fff"/><circle cx="0" cy="8" r="1.7" fill="#fff"/></g>`;
+
+  // AURORA: мерцающие сосульки-гирлянды и снежинки
+  let aurora = '';
+  for (let i = 2; i < tiers.length; i++) {
+    const t = tiers[i];
+    for (const f of [-0.7, -0.3, 0.12, 0.52]) {
+      const x = CX + t.w * f, y = t.b - t.r * 0.2;
+      const len = 18 + ((i + Math.round(f * 10)) % 3) * 11;
+      aurora += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + len).toFixed(1)}" stroke="rgba(160,255,245,.5)" stroke-width="1.6"/>`;
+      for (let b = 1; b <= 3; b++) {
+        const cls = 'lt' + (1 + ((b + i) % 3 === 0 ? 3 : 1));
+        aurora += `<circle cx="${x.toFixed(1)}" cy="${(y + b * len / 3.4 + 3).toFixed(1)}" r="3.2" filter="url(#softGlow)" class="${cls} tex-blk" style="animation-delay:-${(b * 0.4 + i * 0.2).toFixed(1)}s"/>`;
+      }
+    }
+  }
+  [[CX - 112, 180, 10], [CX + 120, 228, 12], [CX - 146, 326, 11], [CX + 158, 404, 13], [CX - 176, 504, 11], [CX + 178, 552, 10]].forEach((p, i) => { aurora += snowflake(p[0], p[1], p[2], '#d6fbff', 'tex-spin'); });
+
+  // ROYAL: золотые сваги, корона, золотые шары
+  let royal = `<g filter="url(#softGlow)"><path d="M${CX - 26} 36 L${CX - 31} 10 L${CX - 12} 24 L${CX} 4 L${CX + 12} 24 L${CX + 31} 10 L${CX + 26} 36 Z" fill="url(#goldBall)" stroke="#c9921c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${CX - 31}" cy="9" r="3.4" fill="#ef476f"/><circle cx="${CX}" cy="3" r="3.8" fill="#ef476f"/><circle cx="${CX + 31}" cy="9" r="3.4" fill="#ef476f"/><rect x="${CX - 27}" y="34" width="54" height="6" rx="3" fill="#ffd166" stroke="#c9921c" stroke-width="1"/></g>`;
+  for (let i = 2; i < tiers.length; i++) {
+    const t = tiers[i];
+    const y = t.b - t.r * 1.95;
+    for (const side of [-1, 1]) {
+      const xa = CX + side * t.w * 0.16, xb = CX + side * t.w * 0.72 + side * 10;
+      const mx = (xa + xb) / 2, my = y + 16;
+      royal += `<path d="M${xa.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${xb.toFixed(1)} ${(y - 6).toFixed(1)}" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" opacity=".9"/><circle cx="${xb.toFixed(1)}" cy="${(y - 6).toFixed(1)}" r="3.6" fill="#ffd166"/><circle cx="${mx.toFixed(1)}" cy="${(my - 1).toFixed(1)}" r="3" fill="#ffe9a8"/>`;
+    }
+    for (const f of [-0.56, 0.5]) {
+      const ox = CX + t.w * f, oy = t.a + (t.b - t.a) * 0.47;
+      royal += `<line x1="${ox.toFixed(1)}" y1="${(oy - 22).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy - 15).toFixed(1)}" stroke="#ffd166" stroke-width="2"/><circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="8.5" fill="url(#goldBall)" stroke="#b87a10" stroke-width="1.3"/><circle cx="${(ox - 3).toFixed(1)}" cy="${(oy - 3).toFixed(1)}" r="2.4" fill="#fff" opacity=".7"/>`;
+    }
+  }
+
+  // NEON: неоновые контуры, орбита, звёзды
+  let neon = '';
+  for (let i = 1; i < tiers.length; i++) {
+    const t = tiers[i];
+    const col = i % 2 === 0 ? '#3df5ff' : '#ff4fd8';
+    const d = `M${CX} ${t.a} C${CX - t.w * 0.36} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.84} ${t.b - 54} ${CX - t.w} ${t.b - 14} L${CX + t.w} ${t.b - 14} C${CX + t.w * 0.84} ${t.b - 54} ${CX + t.w * 0.36} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX} ${t.a} Z`;
+    neon += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" opacity=".8" filter="url(#softGlow)" class="tex-blk" style="animation-delay:-${(i * 0.3).toFixed(1)}s"/>`;
+  }
+  neon += `<ellipse cx="${CX}" cy="372" rx="212" ry="64" fill="none" stroke="#ff4fd8" stroke-width="2.6" opacity=".55" filter="url(#softGlow)" transform="rotate(-11 ${CX} 372)"/><circle cx="${CX + 204}" cy="330" r="7" fill="#3df5ff" filter="url(#softGlow)"/><circle cx="${CX - 196}" cy="412" r="4.5" fill="#ff4fd8" filter="url(#softGlow)"/>`;
+  [[CX - 130, 180, 9, '#3df5ff'], [CX + 138, 250, 10, '#ff4fd8'], [CX - 160, 340, 8, '#c8ff4d'], [CX + 170, 452, 9, '#3df5ff'], [CX - 186, 522, 8, '#ff4fd8']].forEach((p, i) => {
+    neon += `<path d="M${p[0]} ${p[1] - p[2]} L${p[0] + 2} ${p[1] - 2} L${p[0] + p[2]} ${p[1]} L${p[0] + 2} ${p[1] + 2} L${p[0]} ${p[1] + p[2]} L${p[0] - 2} ${p[1] + 2} L${p[0] - p[2]} ${p[1]} L${p[0] - 2} ${p[1] - 2} Z" fill="${p[3]}" filter="url(#softGlow)" class="tex-blk" style="animation-delay:-${(i * 0.5).toFixed(1)}s"/>`;
+  });
+
+  // ICE: хрустальные сосульки, снежинки, кристаллы
+  let ice = '';
+  for (let i = 2; i < tiers.length; i++) {
+    const t = tiers[i];
+    for (const f of [-0.52, -0.2, 0.14, 0.48]) {
+      const x = CX + t.w * f, y = t.b - t.r * 0.15;
+      const len = 16 + ((i + Math.round(Math.abs(f) * 10)) % 3) * 10;
+      ice += `<polygon points="${x.toFixed(1)},${y.toFixed(1)} ${(x + 4).toFixed(1)},${(y + 7).toFixed(1)} ${x.toFixed(1)},${(y + len).toFixed(1)} ${(x - 4).toFixed(1)},${(y + 7).toFixed(1)}" fill="url(#crystalBall)" stroke="#bfe9ff" stroke-width="1" opacity=".92"/>`;
+    }
+  }
+  [[CX - 118, 168, 12], [CX + 122, 240, 12], [CX - 154, 340, 13], [CX + 164, 430, 13], [CX - 186, 520, 12], [CX + 186, 558, 11]].forEach(p => { ice += snowflake(p[0], p[1], p[2], '#e8fbff', 'tex-spin'); });
+  [[CX - 130, 270], [CX + 134, 340], [CX - 106, 420], [CX + 96, 510]].forEach((p, i) => { ice += `<path d="M${p[0]} ${p[1] - 11} L${p[0] + 8} ${p[1] - 2} L${p[0] + 5} ${p[1] + 10} L${p[0]} ${p[1] + 14} L${p[0] - 5} ${p[1] + 10} L${p[0] - 8} ${p[1] - 2} Z" fill="url(#crystalBall)" stroke="#dff6ff" stroke-width="1.3" opacity=".9" class="tex-blk" style="animation-delay:-${(i * 0.6).toFixed(1)}s"/>`; });
+
+  // CANDY: леденцы, пряники, карамельные трости (бесплатный наряд!)
+  let candy = '';
+  for (let i = 2; i < tiers.length; i++) {
+    const t = tiers[i];
+    const side = i % 2 === 0 ? 1 : -1;
+    candy += candyCane(CX + side * (t.w * 0.74), t.b - t.r * 1.5, 26, side);
+    const ox = CX - side * t.w * 0.36, oy = t.a + (t.b - t.a) * 0.53;
+    candy += `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="8" fill="#fff" stroke="#ef476f" stroke-width="4" stroke-dasharray="5.5 4.4"/><circle cx="${(ox - 2.5).toFixed(1)}" cy="${(oy - 2.5).toFixed(1)}" r="1.8" fill="#fff"/>`;
+  }
+  candy += ginger(CX - 116, 372, 1.05) + ginger(CX + 118, 292, 0.95) + ginger(CX - 86, 220, 0.85);
+  [[CX - 128, 206], [CX + 136, 380], [CX - 150, 470], [CX + 156, 506]].forEach((p, i) => { candy += bow(p[0], p[1], i % 2 ? '#ef476f' : '#ffd166'); });
+
+  // SANTA: банты и колокольчики
+  let santa = '';
+  for (let i = 2; i < tiers.length; i++) {
+    const t = tiers[i];
+    const side = i % 2 === 0 ? -1 : 1;
+    santa += bow(CX + side * t.w * 0.5, t.b - t.r * 2.1, i % 2 ? '#ef476f' : '#ffd166');
+    const bx = CX - side * t.w * 0.34, by = t.a + (t.b - t.a) * 0.56;
+    santa += `<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><path d="M-6 4 Q-6 -7 0 -9 Q6 -7 6 4 Z" fill="url(#goldBall)" stroke="#c9921c" stroke-width="1.2"/><circle cx="0" cy="6" r="2.6" fill="#c9921c"/><rect x="-2" y="-12" width="4" height="4" rx="2" fill="#c9921c"/></g>`;
+  }
+
+  // CLASSIC: лёгкие золотые звёздочки
+  let classic = '';
+  [[CX - 128, 246], [CX + 144, 358], [CX - 122, 460], [CX + 132, 540]].forEach((p, i) => { classic += `<path d="M${p[0]} ${p[1] - 8} L${p[0] + 2} ${p[1] - 2} L${p[0] + 8} ${p[1]} L${p[0] + 2} ${p[1] + 2} L${p[0]} ${p[1] + 8} L${p[0] - 2} ${p[1] + 2} L${p[0] - 8} ${p[1]} L${p[0] - 2} ${p[1] - 2} Z" fill="#ffe9a8" opacity=".6" class="tex-blk" style="animation-delay:-${(i * 0.7).toFixed(1)}s"/>`; });
+
+  return `<g class="tex tex-classic">${classic}</g><g class="tex tex-santa">${santa}</g><g class="tex tex-candy">${candy}</g><g class="tex tex-aurora">${aurora}</g><g class="tex tex-royal">${royal}</g><g class="tex tex-neon">${neon}</g><g class="tex tex-ice">${ice}</g>`;
+}
+
 /* ---------- друзья-шарики ---------- */
+function ballOrnamentSvg(x, y, style, color, anim, title) {
+  const cls = anim ? ` class="${anim}"` : '';
+  const cap = `<line x1="${x}" y1="${y - 24}" x2="${x}" y2="${y - 18}" stroke="#d9b45a" stroke-width="2.2"/><rect x="${x - 3.4}" y="${y - 17}" width="6.8" height="4.6" rx="2" fill="#e0c07a"/>`;
+  const titleEl = title ? `<title>${esc(title)}</title>` : '';
+  switch (style) {
+    case 'gold':
+      return `<g${cls}>${cap}<circle cx="${x}" cy="${y}" r="13" fill="url(#goldBall)" stroke="rgba(150,90,0,.4)" stroke-width="1.4"/><path d="M${x - 7} ${y - 4} L${x - 3} ${y - 9} L${x + 1} ${y - 5} L${x + 5} ${y - 10} L${x + 8} ${y - 5}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>${titleEl}</g>`;
+    case 'striped':
+      return `<g${cls}>${cap}<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="#ef476f" stroke-width="4.5" stroke-dasharray="7 5.5"/><circle cx="${x - 4}" cy="${y - 4}" r="2.6" fill="#fff" opacity=".9"/>${titleEl}</g>`;
+    case 'aurora':
+      return `<g${cls}>${cap}<circle cx="${x}" cy="${y}" r="15" fill="url(#auroraBall)" opacity=".35" filter="url(#softGlow)" class="tex-blk"/><circle cx="${x}" cy="${y}" r="12.5" fill="url(#auroraBall)" stroke="rgba(160,255,240,.65)" stroke-width="1.4"/><ellipse cx="${x - 4}" cy="${y - 4.5}" rx="4" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-28 ${x - 4} ${y - 4.5})"/>${titleEl}</g>`;
+    case 'neon':
+      return `<g${cls}>${cap}<circle cx="${x}" cy="${y}" r="14.5" fill="none" stroke="#3df5ff" stroke-width="2" opacity=".7" filter="url(#softGlow)" class="tex-blk"/><circle cx="${x}" cy="${y}" r="11.5" fill="url(#neonBall)" stroke="#ff4fd8" stroke-width="2"/><circle cx="${x - 3.5}" cy="${y - 3.5}" r="2.6" fill="#fff" opacity=".8"/>${titleEl}</g>`;
+    case 'crystal': {
+      const poly = `${x},${y - 15} ${x + 10},${y - 5} ${x + 7},${y + 13} ${x},${y + 17} ${x - 7},${y + 13} ${x - 10},${y - 5}`;
+      return `<g${cls}>${cap}<polygon points="${poly}" fill="url(#crystalBall)" stroke="#a8dcff" stroke-width="1.5"/><path d="M${x} ${y - 15} L${x} ${y + 17} M${x - 10} ${y - 5} L${x + 10} ${y - 5} M${x - 7} ${y + 13} L${x + 7} ${y + 13}" stroke="#fff" stroke-width="1.2" opacity=".65" fill="none"/>${titleEl}</g>`;
+    }
+    case 'royal':
+      return `<g${cls}>${cap}<path d="M${x - 8} ${y - 12} L${x - 6} ${y - 21} L${x - 2} ${y - 15} L${x} ${y - 23} L${x + 2} ${y - 15} L${x + 6} ${y - 21} L${x + 8} ${y - 12} Z" fill="#ffd166" stroke="#c9921c" stroke-width="1.2"/><circle cx="${x - 7}" cy="${y - 21}" r="2" fill="#ef476f"/><circle cx="${x}" cy="${y - 23}" r="2" fill="#ef476f"/><circle cx="${x + 7}" cy="${y - 21}" r="2" fill="#ef476f"/><circle cx="${x}" cy="${y}" r="12.5" fill="url(#goldBall)" stroke="#b87a10" stroke-width="1.5"/><path d="M${x - 8} ${y + 2} Q${x} ${y + 10} ${x + 8} ${y + 2}" fill="none" stroke="#ef476f" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><line x1="${x}" y1="${y + 13}" x2="${x}" y2="${y + 20}" stroke="#ffd166" stroke-width="2.4"/><circle cx="${x}" cy="${y + 21}" r="2.6" fill="#ffd166"/>${titleEl}</g>`;
+    case 'galaxy':
+      return `<g${cls}>${cap}<circle cx="${x}" cy="${y}" r="15" fill="#8b6cff" opacity=".25" filter="url(#softGlow)" class="tex-blk"/><circle cx="${x}" cy="${y}" r="12.5" fill="url(#galaxyBall)" stroke="rgba(200,170,255,.65)" stroke-width="1.3"/><circle cx="${x - 4}" cy="${y - 4}" r="1.5" fill="#fff"/><circle cx="${x + 5}" cy="${y - 1}" r="1.1" fill="#fff"/><circle cx="${x}" cy="${y + 6}" r="1.3" fill="#ffe9ff"/><circle cx="${x - 6}" cy="${y + 3}" r="1" fill="#fff" opacity=".8"/><ellipse cx="${x}" cy="${y}" rx="16" ry="4.6" fill="none" stroke="#ffd9ff" stroke-width="1.3" opacity=".55" transform="rotate(-24 ${x} ${y})"/>${titleEl}</g>`;
+    default:
+      return `<g${cls}>${cap}<circle cx="${x}" cy="${y}" r="11.5" fill="${esc(color)}" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/><circle cx="${x - 3.8}" cy="${y - 3.8}" r="3.1" fill="#fff" opacity=".55"/>${titleEl}</g>`;
+  }
+}
 function renderOrnaments(ors, animateLast = false) {
   if (!ors || !ors.length) { ornLayer.innerHTML = ''; return; }
-  ornLayer.innerHTML = ors.map((o, i) => {
-    const anim = (animateLast && i === ors.length - 1) ? ' orn-pop' : '';
-    const x = o.x, y = o.y;
-    return `<g class="orn${anim}">
-      <line x1="${x}" y1="${y - 19}" x2="${x}" y2="${y - 10}" stroke="#d9b45a" stroke-width="2.4"/>
-      <circle cx="${x}" cy="${y}" r="11.5" fill="${esc(o.color)}" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>
-      <rect x="${x - 3.2}" y="${y - 15}" width="6.4" height="4.5" rx="2" fill="#e0c07a"/>
-      <circle cx="${x - 3.8}" cy="${y - 3.8}" r="3.1" fill="#fff" opacity=".6"/>
-      <title>${esc(o.name)} — ${o.score} из ${o.total}</title>
-    </g>`;
-  }).join('');
+  ornLayer.innerHTML = ors.map((o, i) => ballOrnamentSvg(o.x, o.y, o.style || 'classic', o.color, (animateLast && i === ors.length - 1) ? 'orn-pop' : '', `${o.name} — ${o.score} из ${o.total}`)).join('');
 }
-/* sparkles анимация задаётся в CSS */
-void 0;
+function miniBallSvg(style) {
+  return `<svg viewBox="0 0 44 54" aria-hidden="true">${ballOrnamentSvg(22, 29, style, '#ef476f', '', '')}</svg>`;
+}
 
 /* ---------- игрушки на ёлке (конструктор) ---------- */
 function toySvg(t, x, y, cls = '') {
@@ -380,10 +541,9 @@ function renderDecor(list, animateLast = false) {
   if (!list || !list.length) { decorLayer.innerHTML = ''; return; }
   decorLayer.innerHTML = list.map((o, i) => toySvg(o.toy, o.x, o.y, animateLast && i === list.length - 1 ? 'toy-pop' : '')).join('');
 }
-
 function inTree(x, y) {
-  if (y < 100 || y > 604) return false;
-  const half = Math.min(170, 22 + (y - 96) * 0.37);
+  if (y < 96 || y > 606) return false;
+  const half = Math.min(178, 20 + (y - 92) * 0.38);
   return Math.abs(x - 250) <= half;
 }
 
@@ -508,10 +668,11 @@ async function pollPaid(payload) {
   return false;
 }
 
-async function startPurchase(product, onPaid) {
+async function startPurchase(product, onPaid, extra) {
   if (!inTelegram()) { toast('Оплата звёздами работает в Telegram ⭐'); return; }
   try {
-    const inv = await api('/api/pay/invoice', { method: 'POST', body: JSON.stringify({ uid: getUid(), product }) });
+    const payload = Object.assign({ uid: getUid(), product }, extra || {});
+    const inv = await api('/api/pay/invoice', { method: 'POST', body: JSON.stringify(payload) });
     tg.openInvoice(inv.link, async (status) => {
       if (status === 'paid') {
         toast('Оплата получена, подтверждаем…');
@@ -524,6 +685,9 @@ async function startPurchase(product, onPaid) {
   } catch (e) {
     const msg = String(e.message || e);
     if (msg.includes('bot_error')) toast('Оплата пока не настроена :(');
+    else if (msg.includes('no_owner')) toast('У этой ёлки пока нет владельца — подарить нельзя');
+    else if (msg.includes('gift_game_not_found')) toast('Ёлка не найдена');
+    else if (msg.includes('already_owned')) toast('Этот товар уже есть');
     else toast('Не удалось создать счёт');
   }
 }
@@ -551,7 +715,8 @@ function closeModal() {
 }
 
 /* наряды */
-function outfitOwned(id) { return id === 'classic' || id === 'santa' || (S.profile.outfits || []).includes(id); }
+function outfitOwned(id) { return id === 'classic' || id === 'santa' || id === 'candy' || (S.profile.outfits || []).includes(id); }
+function ballOwned(id) { const st = BALL_STYLES.find(x => x.id === id); return !!(st && (st.price === 0 || (S.profile.balls || []).includes(id))); }
 function openOutfits() {
   const g = treeContext();
   S.previewOutfit = g ? (g.outfit || 'classic') : (S.profile.active_outfit || 'classic');
@@ -589,9 +754,13 @@ function renderOutfits() {
   const owned = outfitOwned(cur);
   const o = OUTFIT_LIST.find(x => x.id === cur);
   const g = treeContext();
+  const canGift = !!(g && !g.can_edit);
   let bottom = '';
   if (!owned) {
-    bottom = `<div class="buy-row"><button class="btn btn-yellow" id="buyOutfit">Купить «${esc(o.name)}» за ${o.price} ⭐</button></div>`;
+    bottom = `<div class="buy-row"><button class="btn btn-yellow" id="buyOutfit">Купить себе за ${o.price} ⭐</button></div>`;
+    if (canGift) {
+      bottom += `<div class="buy-row" style="margin-top:0"><button class="btn btn-gift" id="giftOutfit">🎁 Подарить хозяину ёлки за ${o.price} ⭐</button></div><div class="gift-note">Подарок сразу применится к этой ёлке и останется у её владельца навсегда</div>`;
+    }
   } else if ((S.profile.active_outfit || 'classic') !== cur) {
     bottom = `<div class="buy-row"><button class="btn btn-yellow" id="selectOutfit">Выбрать «${esc(o.name)}»</button></div>`;
   }
@@ -633,6 +802,20 @@ function renderOutfits() {
       renderOutfits();
       renderSnowman();
     });
+  });
+  const gift = $('#giftOutfit');
+  if (gift) gift.addEventListener('click', () => {
+    const target = treeContext();
+    if (!target) return;
+    startPurchase('outfit:' + cur, async () => {
+      try {
+        const fresh = await api(`/api/games/${target.id}?uid=${encodeURIComponent(getUid())}`);
+        S.game = fresh; S.previewOutfit = fresh.outfit || cur;
+        applyOutfit(fresh.outfit || cur);
+        closeModal();
+        toast('Подарок отправлен! Наряд применён к ёлке 🎁');
+      } catch (e) { toast('Подарок отправлен 🎁'); }
+    }, { gift_game: target.id });
   });
   const sel = $('#selectOutfit');
   if (sel) sel.addEventListener('click', async () => {
@@ -773,7 +956,7 @@ function initSnowEditor() {
 }
 
 /* рейтинг */
-const OUTFIT_NAMES = { classic: 'Зимняя сказка', santa: 'Дед Мороз', aurora: 'Сияние', royal: 'Салют', neon: 'Космос', ice: 'Парад планет' };
+const OUTFIT_NAMES = { classic: 'Зимняя сказка', candy: 'Пряничная', santa: 'Дед Мороз', aurora: 'Сияние', royal: 'Салют', neon: 'Космос', ice: 'Парад планет' };
 function openLeaderboard(tab) {
   S.modalTab = tab || 'global';
   showModal();
@@ -1015,7 +1198,7 @@ async function finishQuiz() {
     try {
       const res = await api(`/api/games/${S.gameId}/guess`, {
         method: 'POST',
-        body: JSON.stringify({ player: S.playerName, answers: quiz.answers }),
+        body: JSON.stringify({ player: S.playerName, uid: getUid(), answers: quiz.answers }),
       });
       S.playResult = res;
       viewFriendResult();
@@ -1266,6 +1449,7 @@ function viewFriendResult() {
   else if (frac >= 0.7) { title = 'Отличный результат! 🔥'; text = `Ты хорошо знаешь ${name} — ${r.score} из ${r.total}.`; }
   else if (frac >= 0.4) { title = 'Неплохо! 🙂'; text = `${r.score} из ${r.total} — есть куда расти.`; }
   else { title = 'Ну, бывает 😅'; text = `${r.score} из ${r.total}. Кажется, вы давно не болтали!`; }
+  if (!S.playBallStyle) S.playBallStyle = 'classic';
   setCard(`
     <div class="center">
       <p class="small muted" style="margin:0">Твой результат</p>
@@ -1273,16 +1457,20 @@ function viewFriendResult() {
       <h3 class="mt-8">${title}</h3>
       <p>${esc(text)}</p>
     </div>
-    <p class="mt-16"><b>Напиши пожелание для ${esc(name)}</b> — оно появится на твоём шарике и откроется ${fmtReveal(S.game.revealAt)}.</p>
+    <p class="mt-16"><b>Выбери шарик для ёлки</b> — он повиснет на ёлке с твоим пожеланием.</p>
+    <div class="ball-grid" id="ballGrid"></div>
+    <p class="ball-note">Платные шарики покупаются за звёзды и остаются в твоём инвентаре — ими можно украшать любые ёлки друзей.</p>
+    <p class="mt-16"><b>Напиши пожелание для ${esc(name)}</b> — оно откроется ${fmtReveal(S.game.revealAt)}.</p>
     <textarea id="wishInput" class="field" maxlength="300" placeholder="С Новым годом! Пусть всё будет…"></textarea>
     <button class="btn btn-yellow" id="hangBtn">🎄 Повесить шарик</button>
   `);
+  renderFriendBallGrid();
   const btn = $('#hangBtn');
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     try {
       const wish = $('#wishInput').value.trim();
-      await api(`/api/plays/${r.playId}/wish`, { method: 'POST', body: JSON.stringify({ wish, token: r.token || '' }) });
+      await api(`/api/plays/${r.playId}/wish`, { method: 'POST', body: JSON.stringify({ wish, token: r.token || '', style: S.playBallStyle || 'classic' }) });
       try { S.game = await api(`/api/games/${S.gameId}?uid=${encodeURIComponent(getUid())}`); } catch (e) {}
       renderOrnaments(S.game.ornaments, true);
       renderDecor(S.game.decor || []);
@@ -1290,9 +1478,37 @@ function viewFriendResult() {
       viewFriendDone();
     } catch (e) {
       btn.disabled = false;
-      toast('Не получилось повесить шарик, попробуй ещё раз');
+      if (String(e.message).includes('ball_not_owned')) toast('Шарик ещё не куплен');
+      else toast('Не получилось повесить шарик, попробуй ещё раз');
     }
   });
+}
+
+function renderFriendBallGrid() {
+  const box = $('#ballGrid');
+  if (!box) return;
+  box.innerHTML = BALL_STYLES.map(st => {
+    const own = ballOwned(st.id);
+    const badge = st.price === 0 ? '<small class="ok">бесплатно</small>' : (own ? '<small class="ok">твой ✓</small>' : `<small>${st.price} ⭐</small>`);
+    return `<button class="ball-btn ${S.playBallStyle === st.id ? 'active' : ''}" data-ball="${st.id}" title="${esc(st.name)}">
+      ${miniBallSvg(st.id)}<span>${esc(st.name)}</span>${badge}
+    </button>`;
+  }).join('');
+  box.querySelectorAll('.ball-btn').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.ball;
+    if (ballOwned(id)) {
+      S.playBallStyle = id;
+      renderFriendBallGrid();
+      chime(880, 0.06, 0.03);
+    } else {
+      startPurchase('ball:' + id, async () => {
+        await loadProfile();
+        S.playBallStyle = id;
+        renderFriendBallGrid();
+        toast('Шарик открыт — теперь твой!');
+      });
+    }
+  }));
 }
 
 function viewFriendDone() {
