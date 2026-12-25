@@ -618,3 +618,4 @@ textarea.field { resize: none; min-height: 92px; line-height: 1.35; }
 .env-write select.field { margin-top: 6px; padding: 11px 12px; font-size: 15px; }
 .env-write textarea.field { min-height: 72px; }
 select.field option { color: #172a4a; background: #f4f8ff; }
+.wish-result { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(67,230,184,.14); border: 1.5px solid rgba(67,230,184,.5); color: #b9ffe9; font-size: 13px; font-weight: 800; text-align: center; line-height: 1.35; }
