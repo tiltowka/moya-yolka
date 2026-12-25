@@ -24,7 +24,7 @@ const S = {
   quizLocked: false,
   lastGameId: localStorage.getItem('yolka_last_game') || null,
   profile: { uid: '', outfits: [], balls: [], gifts: [], active_outfit: 'classic' },
-  customDraft: [], envelopeWish: '',
+  customDraft: [], envelopeWish: '', lastStats: null, inbox: [], recipients: [], envTo: '',
   playBallStyle: 'classic',
   products: null,
   previewOutfit: null,
@@ -842,9 +842,11 @@ function renderEnvelopeModal() {
       const appLink = 'https://tiltowka.github.io/moya-yolka/';
       const shareText = `${text}\n\n🎄 Моя Ёлка: ${appLink}`;
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(appLink)}&text=${encodeURIComponent(text)}`;
-      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); toast('Выбери чат или контакт в Телеграме 💌'); return; } catch (e) {} }
-      window.open(shareUrl, '_blank', 'noopener');
-      toast('Выбери чат или контакт в Телеграме 💌');
+      toast('Открываю чаты Телеграма…');
+      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); return; } catch (e) {} }
+      if (tg && tg.openLink) { try { tg.openLink(shareUrl); return; } catch (e) {} }
+      const w = window.open(shareUrl, '_blank');
+      if (!w) window.location.href = shareUrl;
       return;
     }
     send.disabled = true;
@@ -1026,18 +1028,16 @@ function shuffle(arr) {
 }
 
 /* ================= LANDING ================= */
-async function viewLanding() {
+function viewLanding() {
   S.view = 'landing';
   S.decorMode = false; treeSvg.classList.remove('decor-mode');
   setSubpage(false);
   applyOutfit(S.profile.active_outfit || 'classic');
   renderOrnaments([]);
   renderDecor([]);
-  let stats = { plays: 0, revealAt: null };
-  try { stats = await api('/api/stats'); } catch (e) {}
-  if (S.view !== 'landing') return;
+  const stats = S.lastStats || { plays: 0, revealAt: null };
   setCard(`
-    <div class="icon-row"><span class="big">👥</span> Сыграно ${stats.plays} ${plural(stats.plays, 'игра', 'игры', 'игр')}</div>
+    <div class="icon-row"><span class="big">👥</span> Сыграно <span id="landingPlays">${stats.plays}</span> ${plural(stats.plays, 'игра', 'игры', 'игр')}</div>
     <p class="center">Друзья угадывают ответы и вешают шарик с пожеланием — чем лучше знают тебя, тем выше висят.</p>
     <button class="pill-card green" id="goTable"><span class="ico">🥗</span><span><b>Кто ты на новогоднем столе?</b><small>6 вопросов, меньше минуты</small></span></button>
     <button class="pill-card yellow" id="goCreate"><span class="ico">🎄</span><span><b>Сделать свою ёлку</b><small>Минута, и можно звать друзей</small></span></button>
@@ -1053,6 +1053,12 @@ async function viewLanding() {
   $('#openOutfits').addEventListener('click', openOutfits);
   $('#openEnvelope').addEventListener('click', openEnvelope);
   $('#landingTop').addEventListener('click', () => openLeaderboard('global'));
+  api('/api/stats').then(st => {
+    S.lastStats = st;
+    if (S.view !== 'landing') return;
+    const pl = $('#landingPlays');
+    if (pl) pl.textContent = st.plays;
+  }).catch(() => {});
 }
 
 /* ================= СОЗДАНИЕ ЁЛКИ ================= */
@@ -1678,9 +1684,11 @@ async function init() {
   initStars();
   initSnow();
   initCorners();
-  await loadProfile();
   buildScene();
   window.addEventListener('hashchange', route);
+  loadProfile().then(() => {
+    if (!treeContext() && S.view === 'landing') applyOutfit(S.profile.active_outfit || 'classic');
+  });
   await route();
 }
 init();
