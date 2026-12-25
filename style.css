@@ -608,3 +608,13 @@ textarea.field { resize: none; min-height: 92px; line-height: 1.35; }
 .cq-opt input[type=radio]:checked + .cq-radio::after { content: '✓'; color: #7ff0cf; font-size: 13px; font-weight: 900; }
 .cq-opt .cq-opt-input { margin-top: 0; flex: 1; padding: 8px 11px; font-size: 14.5px; }
 .cq-hint { margin-top: 7px; font-size: 11.5px; color: #8fa6cf; font-weight: 700; }
+/* пожелания в конверте */
+.env-sub { margin-top: 14px; font-weight: 900; font-size: 14px; color: #ffd166; text-align: center; }
+.env-inbox { margin-top: 4px; }
+.inbox-item { margin-top: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,205,150,.28); color: #f2f6ff; font-size: 13.5px; font-weight: 700; text-align: left; }
+.inbox-item b { color: #ffd166; }
+.env-write { margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(170,206,255,.25); }
+.env-label { display: block; margin-top: 10px; font-weight: 800; font-size: 13px; color: #b6c9ee; }
+.env-write select.field { margin-top: 6px; padding: 11px 12px; font-size: 15px; }
+.env-write textarea.field { min-height: 72px; }
+select.field option { color: #172a4a; background: #f4f8ff; }
