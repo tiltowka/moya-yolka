@@ -770,11 +770,11 @@ async function openEnvelope() {
     S.recipients = rec.items || [];
   } catch (e) { S.inbox = S.inbox || []; S.recipients = S.recipients || []; }
   const g = treeContext();
-  if (!S.envTo || !S.recipients.some(r => r.game_id === S.envTo)) {
-    if (g && S.recipients.some(r => r.game_id === g.id)) S.envTo = g.id;
+  if (!S.envTo || (S.envTo !== '__share__' && !S.recipients.some(r => r.game_id === S.envTo))) {
+    if (g && S.recipients.some(r => r.game_id === g.id) && !g.can_edit) S.envTo = g.id;
     else {
       const other = S.recipients.find(r => !r.mine);
-      S.envTo = other ? other.game_id : (S.recipients[0] ? S.recipients[0].game_id : '');
+      S.envTo = other ? other.game_id : (S.recipients[0] ? S.recipients[0].game_id : '__share__');
     }
   }
   renderEnvelopeModal();
@@ -804,10 +804,11 @@ function renderEnvelopeModal() {
       <textarea id="ownWishText" class="field" maxlength="300" placeholder="Напиши тёплые слова…"></textarea>
       <label class="env-label" for="ownWishTo">Кому отправить</label>
       <select id="ownWishTo" class="field">
-        ${rec.length ? rec.map(r => `<option value="${r.game_id}" ${r.game_id === S.envTo ? 'selected' : ''}>Ёлка ${esc(r.name)}${r.mine ? ' (себе)' : ''}</option>`).join('') : '<option value="">Пока некому — позови друзей</option>'}
+        <option value="__share__" ${S.envTo === '__share__' ? 'selected' : ''}>📤 Любой контакт или чат в Телеграме</option>
+        ${rec.map(r => `<option value="${r.game_id}" ${r.game_id === S.envTo ? 'selected' : ''}>Ёлка ${esc(r.name)}${r.mine ? ' (себе)' : ''}</option>`).join('')}
       </select>
-      <button class="btn btn-yellow" id="ownWishSend" ${rec.length ? '' : 'disabled'}>Отправить пожелание 💌</button>
-      <p class="ball-note">Получатель увидит пожелание в своём конверте, а если он в Телеге — бот ещё и пришлёт уведомление.</p>
+      <button class="btn btn-yellow" id="ownWishSend">${S.envTo === '__share__' ? '📤 Выбрать чат в Телеграме' : 'Отправить пожелание 💌'}</button>
+      <p class="ball-note">Ёлкам — пожелание придёт в конверт (и уведомлением в Телеге). Любому контакту или чату — откроется список чатов Телеграма, выберешь кому переслать.</p>
     </div>
     <button class="btn btn-light" id="closeEnv">Закрыть</button>
   `;
@@ -828,14 +829,24 @@ function renderEnvelopeModal() {
     }
   }));
   const toSel = $('#ownWishTo');
-  if (toSel) toSel.addEventListener('change', () => { S.envTo = toSel.value; });
   const send = $('#ownWishSend');
+  const syncSendLabel = () => { if (send) send.textContent = (toSel ? toSel.value : S.envTo) === '__share__' ? '📤 Выбрать чат в Телеграме' : 'Отправить пожелание 💌'; };
+  if (toSel) toSel.addEventListener('change', () => { S.envTo = toSel.value; syncSendLabel(); });
   if (send) send.addEventListener('click', async () => {
     const ta = $('#ownWishText');
     const text = (ta.value || '').trim();
     if (!text) { toast('Напиши пожелание'); ta.focus(); return; }
     const game_id = toSel ? toSel.value : S.envTo;
     if (!game_id) { toast('Выбери, кому отправить'); return; }
+    if (game_id === '__share__') {
+      const appLink = 'https://tiltowka.github.io/moya-yolka/';
+      const shareText = `${text}\n\n🎄 Моя Ёлка: ${appLink}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(appLink)}&text=${encodeURIComponent(text)}`;
+      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); toast('Выбери чат или контакт в Телеграме 💌'); return; } catch (e) {} }
+      window.open(shareUrl, '_blank', 'noopener');
+      toast('Выбери чат или контакт в Телеграме 💌');
+      return;
+    }
     send.disabled = true;
     try {
       const from_name = S.ownerName || localStorage.getItem('yolka_name') || userFirstName() || 'Друг';
