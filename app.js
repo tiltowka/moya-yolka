@@ -37,11 +37,12 @@ const S = {
 
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const OUTFIT_LIST = [
-  { id: 'classic', name: 'Изумрудная классика', c1: '#3cc98a', c2: '#14684a', price: 0 },
-  { id: 'aurora', name: 'Северное сияние', c1: '#4fe3d0', c2: '#176c9a', price: 25 },
-  { id: 'royal', name: 'Королевский бархат', c1: '#c04364', c2: '#4d0f27', price: 35 },
-  { id: 'neon', name: 'Неон', c1: '#2a7bff', c2: '#141a5e', price: 20 },
-  { id: 'ice', name: 'Ледяная сказка', c1: '#d9f4ff', c2: '#6aa7d4', price: 30 },
+  { id: 'classic', name: 'Зимняя сказка', hint: 'снег и луна', c1: '#3cc98a', c2: '#14684a', price: 0 },
+  { id: 'santa', name: 'Дед Мороз летит', hint: 'летящие сани', c1: '#e85858', c2: '#8f1d2c', price: 0 },
+  { id: 'aurora', name: 'Северное сияние', hint: 'волны сияния', c1: '#4fe3d0', c2: '#176c9a', price: 25 },
+  { id: 'royal', name: 'Королевский салют', hint: 'фейерверки', c1: '#c04364', c2: '#4d0f27', price: 35 },
+  { id: 'neon', name: 'Неоновый космос', hint: 'планеты и метеоры', c1: '#2a7bff', c2: '#141a5e', price: 20 },
+  { id: 'ice', name: 'Парад планет', hint: 'парад планет', c1: '#d9f4ff', c2: '#6aa7d4', price: 30 },
 ];
 const TOY_LIST = [
   { id: 'ball_red', name: 'Шар', emoji: '🔴' },
@@ -91,7 +92,9 @@ function userFirstName() {
 
 const API_BASE = String(window.YOLKA_API || '').replace(/\/+$/, '');
 async function api(path, opts = {}) {
-  const res = await fetch(API_BASE + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const headers = { 'Content-Type': 'application/json' };
+  if (tg && tg.initData) headers['X-Init-Data'] = tg.initData;
+  const res = await fetch(API_BASE + path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
   let data = null;
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
@@ -197,106 +200,126 @@ function snowmanSVGDataURL() {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
+function currentSnowmanDrawing() {
+  const g = treeContext();
+  if (g) return g.snowman_drawing || null;
+  return (S.profile && S.profile.snowman_drawing) || null;
+}
 function renderSnowman() {
   const slot = document.getElementById('snowmanSlot');
   if (!slot) return;
-  const drawing = S.profile && S.profile.snowman_drawing;
-  if (drawing) {
-    slot.innerHTML = `<image href="${drawing}" x="371" y="412" width="190" height="230" preserveAspectRatio="xMidYMid meet" clip-path="url(#snowClip)"/>
-      <rect x="371" y="412" width="190" height="230" rx="14" fill="transparent"/>`;
+  const drawing = currentSnowmanDrawing();
+  if (drawing && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(drawing)) {
+    slot.innerHTML = `<image href="${esc(drawing)}" x="400" y="412" width="190" height="230" preserveAspectRatio="xMidYMid meet" clip-path="url(#snowClip)"/>
+      <rect x="400" y="412" width="190" height="230" rx="14" fill="transparent"/>`;
   } else {
-    slot.innerHTML = `<g id="snowmanGroup" transform="translate(371,412)">${snowmanInner()}<rect x="0" y="0" width="190" height="230" fill="transparent"/></g>`;
+    slot.innerHTML = `<g id="snowmanGroup" transform="translate(400,412)">${snowmanInner()}<rect x="0" y="0" width="190" height="230" fill="transparent"/></g>`;
   }
 }
 
 function giftsSvg() {
   return `
-    <ellipse cx="262" cy="626" rx="160" ry="13" fill="rgba(0,8,25,.35)"/>
+    <ellipse cx="250" cy="626" rx="165" ry="13" fill="rgba(0,8,25,.35)"/>
     <g>
-      <rect x="112" y="566" width="44" height="38" rx="3" fill="#1f9d86"/>
-      <rect x="108" y="558" width="52" height="12" rx="3" fill="#2bb9a0"/>
-      <rect x="130" y="558" width="8" height="46" fill="#ffd166"/>
-      <rect x="108" y="577" width="52" height="7" fill="#ffd166"/>
-      <circle cx="128" cy="554" r="6" fill="#ffd166"/><circle cx="140" cy="554" r="6" fill="#ffd166"/>
+      <rect x="100" y="566" width="44" height="38" rx="3" fill="#1f9d86"/>
+      <rect x="96" y="558" width="52" height="12" rx="3" fill="#2bb9a0"/>
+      <rect x="118" y="558" width="8" height="46" fill="#ffd166"/>
+      <rect x="96" y="577" width="52" height="7" fill="#ffd166"/>
+      <circle cx="116" cy="554" r="6" fill="#ffd166"/><circle cx="128" cy="554" r="6" fill="#ffd166"/>
     </g>
     <g>
-      <rect x="158" y="546" width="84" height="62" rx="4" fill="#d64545"/>
-      <rect x="152" y="536" width="96" height="18" rx="4" fill="#e25858"/>
-      <rect x="192" y="536" width="14" height="72" fill="#f7c948"/>
-      <rect x="152" y="564" width="96" height="11" fill="#f7c948"/>
-      <circle cx="189" cy="530" r="9" fill="#f7c948"/><circle cx="213" cy="530" r="9" fill="#f7c948"/>
-      <circle cx="201" cy="531" r="6" fill="#e0a927"/>
+      <rect x="146" y="544" width="86" height="64" rx="4" fill="#d64545"/>
+      <rect x="140" y="534" width="98" height="18" rx="4" fill="#e25858"/>
+      <rect x="180" y="534" width="14" height="74" fill="#f7c948"/>
+      <rect x="140" y="562" width="98" height="11" fill="#f7c948"/>
+      <circle cx="177" cy="528" r="9" fill="#f7c948"/><circle cx="201" cy="528" r="9" fill="#f7c948"/>
+      <circle cx="189" cy="529" r="6" fill="#e0a927"/>
     </g>
     <g>
-      <rect x="228" y="578" width="48" height="36" rx="4" fill="#f4a93c"/>
-      <rect x="224" y="570" width="56" height="12" rx="3" fill="#ffbe55"/>
-      <rect x="248" y="570" width="8" height="44" fill="#fff1c9"/>
-      <rect x="224" y="590" width="56" height="6" fill="#fff1c9"/>
-      <circle cx="244" cy="566" r="6" fill="#fff1c9"/><circle cx="258" cy="566" r="6" fill="#fff1c9"/>
+      <rect x="216" y="578" width="48" height="36" rx="4" fill="#f4a93c"/>
+      <rect x="212" y="570" width="56" height="12" rx="3" fill="#ffbe55"/>
+      <rect x="236" y="570" width="8" height="44" fill="#fff1c9"/>
+      <rect x="212" y="590" width="56" height="6" fill="#fff1c9"/>
+      <circle cx="232" cy="566" r="6" fill="#fff1c9"/><circle cx="246" cy="566" r="6" fill="#fff1c9"/>
     </g>
     <g>
-      <rect x="288" y="556" width="78" height="58" rx="4" fill="#2f5fbf"/>
-      <rect x="282" y="547" width="90" height="16" rx="4" fill="#3f73d8"/>
-      <rect x="321" y="547" width="12" height="67" fill="#f7c948"/>
-      <rect x="282" y="573" width="90" height="10" fill="#f7c948"/>
-      <circle cx="317" cy="542" r="8" fill="#f7c948"/><circle cx="337" cy="542" r="8" fill="#f7c948"/>
-      <circle cx="327" cy="543" r="5" fill="#e0a927"/>
+      <rect x="276" y="554" width="80" height="60" rx="4" fill="#2f5fbf"/>
+      <rect x="270" y="545" width="92" height="16" rx="4" fill="#3f73d8"/>
+      <rect x="310" y="545" width="12" height="69" fill="#f7c948"/>
+      <rect x="270" y="571" width="92" height="10" fill="#f7c948"/>
+      <circle cx="306" cy="540" r="8" fill="#f7c948"/><circle cx="326" cy="540" r="8" fill="#f7c948"/>
+      <circle cx="316" cy="541" r="5" fill="#e0a927"/>
     </g>
   `;
 }
 
 function buildScene() {
-  const CX = 262;
+  const CX = 250;
   const tiers = [
-    { a: 106, b: 205, w: 52, r: 20 },
-    { a: 168, b: 282, w: 76, r: 22 },
-    { a: 236, b: 356, w: 98, r: 24 },
-    { a: 296, b: 432, w: 120, r: 26 },
-    { a: 362, b: 510, w: 142, r: 29 },
-    { a: 428, b: 590, w: 166, r: 32 },
+    { a: 96, b: 172, w: 46, r: 18 },
+    { a: 142, b: 232, w: 64, r: 20 },
+    { a: 196, b: 294, w: 84, r: 22 },
+    { a: 250, b: 358, w: 104, r: 24 },
+    { a: 306, b: 424, w: 126, r: 26 },
+    { a: 366, b: 492, w: 148, r: 29 },
+    { a: 428, b: 570, w: 172, r: 32 },
   ];
-  let shape = `<ellipse cx="268" cy="644" rx="245" ry="20" fill="rgba(2,10,28,.35)"/>`;
-  shape += `<rect x="${CX - 23}" y="545" width="46" height="88" rx="9" fill="url(#trunkGrad)"/>`;
-  let snow = '', lights = '', orns = '';
+  let shape = `<ellipse cx="252" cy="646" rx="248" ry="20" fill="rgba(2,10,28,.35)"/>`;
+  shape += `<rect x="${CX - 24}" y="540" width="48" height="94" rx="10" fill="url(#trunkGrad)"/>`;
+  shape += `<path d="M${CX - 24} 548 Q${CX - 12} 560 ${CX - 6} 634 L${CX - 24} 634 Z" fill="rgba(0,0,0,.18)"/>`;
+  let snow = '', lights = '', orns = '', sparkles = '';
   for (let i = tiers.length - 1; i >= 0; i--) {
     const t = tiers[i];
     const grad = i % 2 === 0 ? 'tierA' : 'tierB';
-    shape += `<path d="M${CX} ${t.a} C${CX - t.w * 0.4} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.82} ${t.b - 52} ${CX - t.w} ${t.b - 14} L${CX + t.w} ${t.b - 14} C${CX + t.w * 0.82} ${t.b - 52} ${CX + t.w * 0.4} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX} ${t.a} Z" fill="url(#${grad})"/>`;
+    shape += `<path d="M${CX} ${t.a} C${CX - t.w * 0.38} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.82} ${t.b - 52} ${CX - t.w} ${t.b - 14} L${CX + t.w} ${t.b - 14} C${CX + t.w * 0.82} ${t.b - 52} ${CX + t.w * 0.38} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX} ${t.a} Z" fill="url(#${grad})"/>`;
+    shape += `<path d="M${CX - 5} ${t.a + 10} C${CX - t.w * 0.3} ${(t.a + (t.b - t.a) * 0.42).toFixed(1)} ${CX - t.w * 0.62} ${t.b - 56} ${CX - t.w * 0.78} ${t.b - 24} C${CX - t.w * 0.48} ${t.b - 58} ${CX - t.w * 0.2} ${(t.a + (t.b - t.a) * 0.55).toFixed(1)} ${CX - 5} ${t.a + 10} Z" fill="rgba(255,255,255,.06)"/>`;
     const r = t.r;
-    const left = CX - t.w + r * 0.55, right = CX + t.w - r * 0.55;
-    const n = Math.max(4, Math.round((right - left) / (r * 1.12)));
+    const left = CX - t.w + r * 0.5, right = CX + t.w - r * 0.5;
+    const n = Math.max(5, Math.round((right - left) / (r * 1.02)));
     for (let k = 0; k < n; k++) {
       const cx = left + (right - left) * (k / (n - 1));
-      const cy = t.b - r * 0.28 + Math.sin(k * 1.7 + i) * 2;
+      const cy = t.b - r * 0.26 + Math.sin(k * 1.6 + i) * 2.2;
+      const alt = i % 2 === 0 ? 'tierB' : 'tierA';
       shape += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="url(#${grad})"/>`;
-      snow += `<ellipse class="snowfill" cx="${cx.toFixed(1)}" cy="${(cy - r * 0.62).toFixed(1)}" rx="${(r * 0.56).toFixed(1)}" ry="${(r * 0.24).toFixed(1)}" opacity=".97"/>`;
-      snow += `<ellipse cx="${cx.toFixed(1)}" cy="${(cy - r * 0.72).toFixed(1)}" rx="${(r * 0.3).toFixed(1)}" ry="${(r * 0.1).toFixed(1)}" fill="#fff" opacity=".9"/>`;
+      shape += `<circle cx="${(cx + (k % 2 ? 1 : -1) * r * 0.28).toFixed(1)}" cy="${(cy - r * 0.18).toFixed(1)}" r="${(r * 0.62).toFixed(1)}" fill="url(#${alt})" opacity=".5"/>`;
+      snow += `<ellipse class="snowfill" cx="${cx.toFixed(1)}" cy="${(cy - r * 0.6).toFixed(1)}" rx="${(r * 0.56).toFixed(1)}" ry="${(r * 0.23).toFixed(1)}" opacity=".97"/>`;
+      snow += `<ellipse cx="${cx.toFixed(1)}" cy="${(cy - r * 0.7).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.09).toFixed(1)}" fill="#fff" opacity=".92"/>`;
+      if ((k + i) % 3 === 0) snow += `<path d="M${(cx - 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${(cx + 3).toFixed(1)} ${(cy + r * 0.55).toFixed(1)} L${cx.toFixed(1)} ${(cy + r * 0.55 + 9 + ((k + i) % 3) * 2).toFixed(1)} Z" fill="#e9f6ff" opacity=".7"/>`;
     }
-    const gy = t.b - r * 1.55;
-    const half = t.w * 0.6;
+    const gy = t.b - r * 1.5;
+    const half = t.w * 0.58;
     const x0 = CX - half, x1 = CX + half;
-    lights += `<path d="M${x0.toFixed(1)} ${gy.toFixed(1)} Q${CX} ${(gy + 16).toFixed(1)} ${x1.toFixed(1)} ${gy.toFixed(1)}" fill="none" stroke="rgba(6,22,44,.55)" stroke-width="2"/>`;
-    for (let k = 0; k < 5; k++) {
-      const u = (k + 0.5) / 5;
+    lights += `<path d="M${x0.toFixed(1)} ${gy.toFixed(1)} Q${CX} ${(gy + 15).toFixed(1)} ${x1.toFixed(1)} ${gy.toFixed(1)}" fill="none" stroke="rgba(6,22,44,.55)" stroke-width="2"/>`;
+    for (let k = 0; k < 9; k++) {
+      const u = (k + 0.5) / 9;
       const bx = x0 + (x1 - x0) * u;
-      const by = gy + 4 * 16 * u * (1 - u) + 4;
-      const cls = 'lt' + (1 + ((k + i) % 5));
-      lights += `<circle class="${cls}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" filter="url(#softGlow)"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.6" fill="#fff" opacity=".85"/>`;
+      const by = gy + 4 * 15 * u * (1 - u) + 1.5;
+      lights += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.4" fill="#ffe9a8" opacity=".8"/>`;
     }
-    for (let k = 0; k < 2; k++) {
-      const defs = [['o1', -0.42, 0.42], ['o2', 0.38, 0.5], ['o3', -0.05, 0.62]];
-      const [oc, fx, fy] = defs[(k + i) % 3];
-      const ox = CX + t.w * fx;
-      const oy = t.a + (t.b - t.a) * fy;
-      const rad = 6 + ((i + k) % 2) * 1.5;
-      orns += `<g><circle class="${oc}" cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${rad}" opacity=".95"/><circle cx="${(ox - rad * 0.3).toFixed(1)}" cy="${(oy - rad * 0.3).toFixed(1)}" r="${(rad * 0.28).toFixed(1)}" fill="#fff" opacity=".55"/></g>`;
+    for (let k = 0; k < 6; k++) {
+      const u = (k + 0.5) / 6;
+      const bx = x0 + (x1 - x0) * u;
+      const by = gy + 4 * 15 * u * (1 - u) + 4;
+      const cls = 'lt' + (1 + ((k + i * 2) % 5));
+      const dur = (2.2 + ((k + i) % 4) * 0.5).toFixed(1);
+      const off = ((k * 0.7 + i * 0.3) % 3).toFixed(1);
+      lights += `<circle class="${cls}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" filter="url(#softGlow)"><animate attributeName="opacity" values=".55;1;.55" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.6" fill="#fff" opacity=".85"/>`;
+    }
+    const ornDefs = [['o1', -0.48, 0.44], ['o2', 0.42, 0.5], ['o3', -0.02, 0.64], ['o4', 0.2, 0.36], ['o1', -0.25, 0.56]];
+    for (let k = 0; k < 3; k++) {
+      const d = ornDefs[(k * 2 + i) % ornDefs.length];
+      const oc = d[0], ox = CX + t.w * d[1] + Math.sin(i * 2.1 + k) * 4, oy = t.a + (t.b - t.a) * d[2];
+      const rad = 5.5 + ((i + k) % 2) * 1.5;
+      orns += `<g><line x1="${ox.toFixed(1)}" y1="${(oy - rad - 8).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy - rad - 1).toFixed(1)}" stroke="#e8c979" stroke-width="1.2" opacity=".8"/><circle class="${oc}" cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${rad}" opacity=".96"/><rect x="${(ox - 1.8).toFixed(1)}" y="${(oy - rad - 2.4).toFixed(1)}" width="3.6" height="2.8" rx="1" fill="#e8c979"/><circle cx="${(ox - rad * 0.32).toFixed(1)}" cy="${(oy - rad * 0.32).toFixed(1)}" r="${(rad * 0.28).toFixed(1)}" fill="#fff" opacity=".6"/></g>`;
     }
   }
+  const sp = [[CX - 86, 180], [CX + 96, 240], [CX - 128, 330], [CX + 140, 410], [CX - 162, 505], [CX + 168, 545], [CX - 40, 92], [CX + 70, 138], [CX - 146, 255], [CX + 150, 330]];
+  sp.forEach((p, i) => { sparkles += `<path d="M${p[0]} ${p[1] - 6} L${p[0] + 1.6} ${p[1] - 1.6} L${p[0] + 6} ${p[1]} L${p[0] + 1.6} ${p[1] + 1.6} L${p[0]} ${p[1] + 6} L${p[0] - 1.6} ${p[1] + 1.6} L${p[0] - 6} ${p[1]} L${p[0] - 1.6} ${p[1] - 1.6} Z" fill="#fff" opacity=".75" class="sparkle" style="animation-delay:-${(i * 0.4).toFixed(1)}s"/>`; });
   document.getElementById('treeShape').innerHTML = shape;
   document.getElementById('treeSnow').innerHTML = snow;
   document.getElementById('treeLights').innerHTML = lights;
-  document.getElementById('staticOrns').innerHTML = orns;
-  document.getElementById('starLayer').innerHTML = `<polygon points="${starPts(CX, 72, 42, 18)}" fill="url(#starGrad)" style="stroke:var(--starStroke)" stroke-width="1.5" stroke-linejoin="round" filter="url(#starGlow)"/>`;
+  document.getElementById('staticOrns').innerHTML = orns + sparkles;
+  document.getElementById('starLayer').innerHTML = `<polygon points="${starPts(CX, 64, 42, 18)}" fill="url(#starGrad)" style="stroke:var(--starStroke)" stroke-width="1.5" stroke-linejoin="round" filter="url(#starGlow)"/><polygon points="${starPts(CX, 64, 24, 10)}" fill="#fff" opacity=".28"/>`;
   document.getElementById('giftsLayer').innerHTML = giftsSvg();
   renderSnowman();
   renderDecor((S.game && S.game.decor) || S.decorDraft || []);
@@ -317,6 +340,8 @@ function renderOrnaments(ors, animateLast = false) {
     </g>`;
   }).join('');
 }
+/* sparkles анимация задаётся в CSS */
+void 0;
 
 /* ---------- игрушки на ёлке (конструктор) ---------- */
 function toySvg(t, x, y, cls = '') {
@@ -357,20 +382,111 @@ function renderDecor(list, animateLast = false) {
 }
 
 function inTree(x, y) {
-  if (y < 112 || y > 586) return false;
-  const half = Math.min(166, 26 + (y - 106) * 0.36);
-  return Math.abs(x - 262) <= half;
+  if (y < 100 || y > 604) return false;
+  const half = Math.min(170, 22 + (y - 96) * 0.37);
+  return Math.abs(x - 250) <= half;
 }
 
 /* ---------- профиль / покупки ---------- */
-function applyOutfit(o) { document.body.dataset.outfit = o || 'classic'; }
+/* ---------- фейерверки для наряда «Королевский салют» ---------- */
+const FW_COLORS = ['#ffe066', '#ff7aa2', '#ffbe4d', '#fff3c9', '#d99aff', '#70d6ff', '#9ef01a', '#ff5d5d', '#ffffff'];
+const fw = { running: false, raf: 0, cvs: null, ctx: null, parts: [], rockets: [], last: 0, spawn: 0, W: 0, H: 0 };
+function fwResize() {
+  if (!fw.cvs) return;
+  fw.W = window.innerWidth; fw.H = window.innerHeight;
+  fw.cvs.width = fw.W; fw.cvs.height = fw.H;
+}
+function fwExplode(x, y, col) {
+  const small = window.innerWidth < 700;
+  const n = small ? 48 : 88;
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n + Math.random() * 0.3;
+    const sp = 2.4 + Math.random() * 4.6;
+    const color = Math.random() < 0.3 ? '#fff6d8' : (Math.random() < 0.55 ? col : FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)]);
+    const life = 800 + Math.random() * 850;
+    fw.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, max: life, color, size: (small ? 1.8 : 2.2) + Math.random() * 2.2 });
+  }
+  // центральная вспышка
+  fw.parts.push({ x, y, vx: 0, vy: 0, life: 260, max: 260, color: '#ffffff', size: 10, flash: true });
+}
+function fwLoop(ts) {
+  if (!fw.running) return;
+  const dt = Math.min(34, ts - fw.last); fw.last = ts;
+  const c = fw.ctx, W = fw.W, H = fw.H;
+  c.clearRect(0, 0, W, H);
+  fw.spawn -= dt;
+  if (fw.spawn <= 0 && fw.rockets.length < 4) {
+    fw.spawn = 420 + Math.random() * 400;
+    fw.rockets.push({ x: W * (0.08 + Math.random() * 0.84), y: H + 8, vy: -(10 + Math.random() * 3.2), ty: H * (0.1 + Math.random() * 0.34), col: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], px: 0, py: 0 });
+  }
+  const k = dt / 16.7;
+  c.globalCompositeOperation = 'lighter';
+  for (let i = fw.rockets.length - 1; i >= 0; i--) {
+    const r = fw.rockets[i];
+    const oy = r.y;
+    r.y += r.vy * k;
+    const g = c.createLinearGradient(r.x, r.y, r.x, oy + 16);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, r.col); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.strokeStyle = g; c.lineWidth = 3.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(r.x, r.y); c.lineTo(r.x, oy + 16); c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(r.x, r.y, 2.6, 0, Math.PI * 2); c.fill();
+    if (r.y <= r.ty || r.vy > -1) { fwExplode(r.x, r.y, r.col); fw.rockets.splice(i, 1); }
+  }
+  for (let i = fw.parts.length - 1; i >= 0; i--) {
+    const p = fw.parts[i];
+    p.life -= dt;
+    if (p.life <= 0) { fw.parts.splice(i, 1); continue; }
+    const a = Math.max(0, p.life / p.max);
+    if (p.flash) {
+      c.globalAlpha = a * 0.85; c.fillStyle = '#fff8e0';
+      c.beginPath(); c.arc(p.x, p.y, p.size * (1.6 - a), 0, Math.PI * 2); c.fill();
+      continue;
+    }
+    const ox = p.x, oy = p.y;
+    p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.055 * k;
+    p.vx *= Math.pow(0.984, k); p.vy *= Math.pow(0.992, k);
+    // светящийся след
+    c.globalAlpha = a * 0.55; c.strokeStyle = p.color; c.lineWidth = p.size * 0.85; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(ox - p.vx * 1.6, oy - p.vy * 1.6); c.lineTo(p.x, p.y); c.stroke();
+    // ореол и ядро
+    c.globalAlpha = a * 0.22; c.fillStyle = p.color;
+    c.beginPath(); c.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = Math.min(1, a * 1.25); c.fillStyle = p.color;
+    c.beginPath(); c.arc(p.x, p.y, p.size * (0.5 + a * 0.5), 0, Math.PI * 2); c.fill();
+    c.globalAlpha = a * 0.9; c.fillStyle = '#fff';
+    c.beginPath(); c.arc(p.x, p.y, p.size * 0.3, 0, Math.PI * 2); c.fill();
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  fw.raf = requestAnimationFrame(fwLoop);
+}
+function startFireworks() {
+  if (!fw.cvs) { fw.cvs = document.getElementById('fxCanvas'); if (!fw.cvs) return; fw.ctx = fw.cvs.getContext('2d'); }
+  if (!fw.ctx) fw.ctx = fw.cvs.getContext('2d');
+  if (fw.running) return;
+  fw.running = true;
+  fwResize();
+  window.addEventListener('resize', fwResize);
+  fw.last = performance.now(); fw.spawn = 0; fw.parts = []; fw.rockets = [];
+  fw.raf = requestAnimationFrame(fwLoop);
+}
+function stopFireworks() {
+  fw.running = false;
+  cancelAnimationFrame(fw.raf);
+  if (fw.ctx && fw.W && fw.H) fw.ctx.clearRect(0, 0, fw.W, fw.H);
+  fw.parts = []; fw.rockets = [];
+}
+function applyOutfit(o) {
+  o = o || 'classic';
+  document.body.dataset.outfit = o;
+  if (o === 'royal') startFireworks(); else stopFireworks();
+}
 
 async function loadProfile() {
   try {
     const p = await api('/api/profile?uid=' + encodeURIComponent(getUid()));
     S.profile = p;
-    applyOutfit(p.active_outfit || 'classic');
-  } catch (e) { applyOutfit('classic'); }
+    if (!S.game) applyOutfit(p.active_outfit || 'classic');
+  } catch (e) { if (!S.game) applyOutfit('classic'); }
 }
 async function ensureProducts() {
   if (!S.products) { try { S.products = (await api('/api/products')).products; } catch (e) { S.products = {}; } }
@@ -414,43 +530,83 @@ async function startPurchase(product, onPaid) {
 
 /* ================= МОДАЛКИ ================= */
 function showModal() { modal.classList.remove('hidden'); }
+function treeContext() {
+  return (S.game && ['tree', 'friendIntro', 'friendName', 'friendQuiz', 'friendResult', 'friendDone'].includes(S.view)) ? S.game : null;
+}
+function canEditCurrentTree() {
+  const g = treeContext();
+  return !!(g && g.can_edit);
+}
 function closeModal() {
   modal.classList.add('hidden');
-  if (S.previewOutfit && S.previewOutfit !== S.profile.active_outfit) {
-    const owed = S.previewOutfit === 'classic' || (S.profile.outfits || []).includes(S.previewOutfit);
-    if (!owed) applyOutfit(S.profile.active_outfit);
-  }
   S.previewOutfit = null;
+  const g = treeContext();
+  applyOutfit(g ? (g.outfit || 'classic') : (S.profile.active_outfit || 'classic'));
+  if (S.view === 'tree' && S.gameId) {
+    const id = S.gameId;
+    api(`/api/games/${id}?uid=${encodeURIComponent(getUid())}`).then(fresh => {
+      if (S.view === 'tree' && S.game && S.game.id === fresh.id && modal.classList.contains('hidden')) { S.game = fresh; renderTree(fresh); }
+    }).catch(() => {});
+  }
 }
 
 /* наряды */
-function outfitOwned(id) { return id === 'classic' || (S.profile.outfits || []).includes(id); }
+function outfitOwned(id) { return id === 'classic' || id === 'santa' || (S.profile.outfits || []).includes(id); }
 function openOutfits() {
-  S.previewOutfit = S.profile.active_outfit || 'classic';
-  applyOutfit(S.previewOutfit);
+  const g = treeContext();
+  S.previewOutfit = g ? (g.outfit || 'classic') : (S.profile.active_outfit || 'classic');
+  // если открываем с дерева, но наряд в профиле другой — показываем текущий наряд ёлки
+  if (!g) applyOutfit(S.previewOutfit);
   showModal();
   renderOutfits();
+}
+async function commitOutfit(outfit) {
+  const g = treeContext();
+  if (g && canEditCurrentTree()) {
+    try {
+      await api(`/api/games/${g.id}/outfit`, { method: 'POST', body: JSON.stringify({ uid: getUid(), outfit }) });
+      g.outfit = outfit;
+      S.profile.active_outfit = outfit;
+      S.previewOutfit = outfit;
+      applyOutfit(outfit);
+      return true;
+    } catch (e) {
+      toast(e.message === 'not_owned' ? 'Сначала купи наряд за звёзды ⭐' : 'Не получилось применить наряд к ёлке');
+      applyOutfit(g.outfit || 'classic');
+      return false;
+    }
+  }
+  try {
+    const p = await api('/api/profile/outfit', { method: 'POST', body: JSON.stringify({ uid: getUid(), outfit }) });
+    S.profile = p;
+  } catch (e) { toast('Не получилось выбрать наряд'); return false; }
+  S.previewOutfit = outfit;
+  if (!g) applyOutfit(outfit);
+  return true;
 }
 function renderOutfits() {
   const cur = S.previewOutfit;
   const owned = outfitOwned(cur);
   const o = OUTFIT_LIST.find(x => x.id === cur);
+  const g = treeContext();
   let bottom = '';
   if (!owned) {
     bottom = `<div class="buy-row"><button class="btn btn-yellow" id="buyOutfit">Купить «${esc(o.name)}» за ${o.price} ⭐</button></div>`;
   } else if ((S.profile.active_outfit || 'classic') !== cur) {
-    bottom = `<div class="buy-row"><button class="btn btn-yellow" id="selectOutfit">Выбрать этот наряд</button></div>`;
+    bottom = `<div class="buy-row"><button class="btn btn-yellow" id="selectOutfit">Выбрать «${esc(o.name)}»</button></div>`;
   }
   modalContent.innerHTML = `
-    <h2>Наряды для ёлки 👗</h2>
-    <p class="small">Эксклюзивные цветовые темы за звёзды Telegram ⭐. Жми на карточку, чтобы примерить.</p>
+    <h2>Наряды и фоны 👗</h2>
+    <p class="small">Меняй цвет ёлки и фон: салюты, космос, парад планет, летящий Дед Мороз и сияние. Бесплатные — сразу, эксклюзивные — за звёзды Telegram ⭐. Жми на карточку, чтобы примерить.</p>
+    ${g && !g.can_edit ? `<p class="small" style="color:#ffd166">Это чужая ёлка — её наряд менять нельзя, но ты можешь купить или выбрать наряд для своих ёлок.</p>` : ''}
     <div class="outfit-grid">
       ${OUTFIT_LIST.map(x => {
         const own = outfitOwned(x.id);
-        const active = (S.profile.active_outfit || 'classic') === x.id;
+        const active = g ? (g.outfit === x.id) : ((S.profile.active_outfit || 'classic') === x.id);
         return `<button class="outfit-card ${cur === x.id ? 'selected' : ''}" data-outfit="${x.id}">
           <span class="outfit-swatch" style="background: linear-gradient(145deg, ${x.c1}, ${x.c2})"></span>
           <b>${esc(x.name)}</b>
+          <small style="opacity:.7;font-weight:700">${esc(x.hint)}</small>
           ${own ? `<small class="owned">${active ? 'Выбрано ✓' : 'Выбрать'}</small>` : `<small class="price">${x.price} ⭐</small>`}
         </button>`;
       }).join('')}
@@ -463,10 +619,7 @@ function renderOutfits() {
     S.previewOutfit = id;
     applyOutfit(id);
     if (outfitOwned(id)) {
-      try {
-        const p = await api('/api/profile/outfit', { method: 'POST', body: JSON.stringify({ uid: getUid(), outfit: id }) });
-        S.profile = p; applyOutfit(p.active_outfit);
-      } catch (e) { toast('Не получилось выбрать наряд'); }
+      await commitOutfit(id);
     }
     renderOutfits();
   }));
@@ -475,18 +628,16 @@ function renderOutfits() {
     const product = 'outfit:' + cur;
     startPurchase(product, async () => {
       await loadProfile();
-      S.previewOutfit = S.profile.active_outfit;
-      applyOutfit(S.profile.active_outfit);
+      const ok = await commitOutfit(cur);
+      if (!ok) { S.previewOutfit = g ? (g.outfit || 'classic') : S.profile.active_outfit; applyOutfit(S.previewOutfit); }
       renderOutfits();
       renderSnowman();
     });
   });
   const sel = $('#selectOutfit');
   if (sel) sel.addEventListener('click', async () => {
-    try {
-      const p = await api('/api/profile/outfit', { method: 'POST', body: JSON.stringify({ uid: getUid(), outfit: cur }) });
-      S.profile = p; applyOutfit(p.active_outfit); renderOutfits(); toast('Наряд выбран ✨');
-    } catch (e) { toast('Не получилось выбрать наряд'); }
+    const ok = await commitOutfit(cur);
+    if (ok) { renderOutfits(); toast('Наряд выбран ✨'); }
   });
   $('#closeOutfits').addEventListener('click', closeModal);
 }
@@ -608,6 +759,8 @@ function initSnowEditor() {
       const drawingData = canvas.toDataURL('image/png');
       await api('/api/profile/snowman', { method: 'POST', body: JSON.stringify({ uid: getUid(), drawing: drawingData }) });
       S.profile.snowman_drawing = drawingData;
+      const g = treeContext();
+      if (g && g.can_edit) g.snowman_drawing = drawingData;
       renderSnowman();
       closeModal();
       toast('Снеговик сохранён на ёлке! ⛄');
@@ -620,14 +773,16 @@ function initSnowEditor() {
 }
 
 /* рейтинг */
+const OUTFIT_NAMES = { classic: 'Зимняя сказка', santa: 'Дед Мороз', aurora: 'Сияние', royal: 'Салют', neon: 'Космос', ice: 'Парад планет' };
 function openLeaderboard(tab) {
-  S.modalTab = tab || 'players';
+  S.modalTab = tab || 'global';
   showModal();
   modalContent.innerHTML = `
-    <h2 class="center">Рейтинг 🏆</h2>
+    <h2 class="center">Глобальный рейтинг 🏆</h2>
     <div class="tabs">
-      <button class="tab ${S.modalTab === 'players' ? 'active' : ''}" data-tab="players">Лучшие игроки</button>
-      <button class="tab ${S.modalTab === 'trees' ? 'active' : ''}" data-tab="trees">Ёлки</button>
+      <button class="tab ${S.modalTab === 'global' ? 'active' : ''}" data-tab="global">🌍 Топ ёлок</button>
+      <button class="tab ${S.modalTab === 'players' ? 'active' : ''}" data-tab="players">🎯 Игроки</button>
+      <button class="tab ${S.modalTab === 'trees' ? 'active' : ''}" data-tab="trees">🎄 Ёлки</button>
     </div>
     <div id="lbBody"><div class="spinner"></div></div>
   `;
@@ -637,24 +792,37 @@ function openLeaderboard(tab) {
 async function loadLeaderboard(tab) {
   const body = $('#lbBody');
   if (!body) return;
+  const medals = ['🥇', '🥈', '🥉'];
+  const stale = () => S.modalTab !== tab || modal.classList.contains('hidden') || !document.getElementById('lbBody');
   try {
-    if (tab === 'players') {
+    if (tab === 'global') {
+      const data = await api('/api/leaderboard/global');
+      if (stale()) return;
+      if (!data.items.length) { body.innerHTML = `<p class="lb-empty">Пока нет ёлок. Создай свою и стань №1!</p>`; return; }
+      body.innerHTML = `<p class="small muted center" style="margin:10px 0 0">Самая красивая и топовая ёлка — на первом месте. Индекс = шарики друзей + игрушки + наряд + снеговик.</p>` +
+        data.items.slice(0, 12).map((it, i) => `<button class="lb-item" data-game="${it.id}">
+          <span class="place">${medals[i] || (i + 1)}</span>
+          <span class="who">Ёлка ${esc(it.name)}<br><small>🧸 ${it.toys} игрушек · 🎈 ${it.ornaments} шариков · 👗 ${OUTFIT_NAMES[it.outfit] || it.outfit}</small></span>
+          <span class="score">${it.score} очк.</span>
+        </button>`).join('');
+      body.querySelectorAll('.lb-item').forEach(b => b.addEventListener('click', () => { closeModal(); location.hash = `#/tree/${b.dataset.game}`; }));
+    } else if (tab === 'players') {
       const data = await api('/api/leaderboard/players');
+      if (stale()) return;
       if (!data.items.length) { body.innerHTML = `<p class="lb-empty">Пока никто не играл. Сделай ёлку и позови друзей!</p>`; return; }
-      const medals = ['🥇', '🥈', '🥉'];
-      body.innerHTML = data.items.map((it, i) => {
+      body.innerHTML = `<p class="small muted center" style="margin:10px 0 0">Кто лучше всех угадал ответы друзей.</p>` + data.items.slice(0, 15).map((it, i) => {
         const pct = it.total ? Math.round(it.score / it.total * 100) : 0;
         return `<button class="lb-item" data-game="${it.game_id}">
           <span class="place">${medals[i] || (i + 1)}</span>
-          <span class="who">${esc(it.player)} <small style="opacity:.55;font-weight:700">· ${esc(it.game_name)}</small></span>
-          <span class="cnt">${it.score}/${it.total} · ${pct}%</span>
+          <span class="who">${esc(it.player)} <small>· ${esc(it.game_name)}</small></span>
+          <span class="score">${it.score}/${it.total} · ${pct}%</span>
         </button>`;
       }).join('');
       body.querySelectorAll('.lb-item').forEach(b => b.addEventListener('click', () => { closeModal(); location.hash = `#/tree/${b.dataset.game}`; }));
     } else {
       const data = await api('/api/leaderboard');
+      if (stale()) return;
       if (!data.items.length) { body.innerHTML = `<p class="lb-empty">Пока нет наряженных ёлок. Будь первым!</p>`; return; }
-      const medals = ['🥇', '🥈', '🥉'];
       body.innerHTML = data.items.map((it, i) => `<button class="lb-item" data-game="${it.id}">
         <span class="place">${medals[i] || (i + 1)}</span>
         <span class="who">Ёлка ${esc(it.name)}</span>
@@ -710,6 +878,7 @@ async function viewLanding() {
   S.view = 'landing';
   S.decorMode = false; treeSvg.classList.remove('decor-mode');
   setSubpage(false);
+  applyOutfit(S.profile.active_outfit || 'classic');
   renderOrnaments([]);
   renderDecor([]);
   let stats = { plays: 0, revealAt: null };
@@ -721,15 +890,17 @@ async function viewLanding() {
     <button class="pill-card green" id="goTable"><span class="ico">🥗</span><span><b>Кто ты на новогоднем столе?</b><small>6 вопросов, меньше минуты</small></span></button>
     <button class="pill-card yellow" id="goCreate"><span class="ico">🎄</span><span><b>Сделать свою ёлку</b><small>Минута, и можно звать друзей</small></span></button>
     <div class="feature-row">
-      <button class="feature-btn" id="openOutfits"><span>👗</span> Наряды ёлки</button>
+      <button class="feature-btn" id="openOutfits"><span>👗</span> Наряды и фоны</button>
       <button class="feature-btn" id="openSnowman"><span>⛄</span> Снеговик</button>
     </div>
-    <p class="center small muted" style="margin-top:12px">Пожелания откроются ${fmtReveal(stats.revealAt)}</p>
+    <button class="btn-back" id="landingTop" style="display:block;margin:10px auto 0">🏆 Глобальный рейтинг красоты</button>
+    <p class="center small muted" style="margin-top:6px">Пожелания откроются ${fmtReveal(stats.revealAt)}</p>
   `);
   $('#goTable').addEventListener('click', startTableQuiz);
   $('#goCreate').addEventListener('click', viewSize);
   $('#openOutfits').addEventListener('click', openOutfits);
   $('#openSnowman').addEventListener('click', openSnowman);
+  $('#landingTop').addEventListener('click', () => openLeaderboard('global'));
 }
 
 /* ================= СОЗДАНИЕ ЁЛКИ ================= */
@@ -829,7 +1000,7 @@ async function finishQuiz() {
   if (quiz.mode === 'owner') {
     setCard(`<div class="center"><div class="spinner"></div><p>Собираем твою ёлку…</p></div>`);
     try {
-      const payload = { name: S.ownerName, answers: quiz.qs.map((q, i) => ({ qid: q.id, choice: quiz.answers[i] })) };
+      const payload = { name: S.ownerName, uid: getUid(), answers: quiz.qs.map((q, i) => ({ qid: q.id, choice: quiz.answers[i] })) };
       const res = await api('/api/games', { method: 'POST', body: JSON.stringify(payload) });
       S.lastGameId = res.id;
       localStorage.setItem('yolka_last_game', res.id);
@@ -881,29 +1052,46 @@ async function treeRoute(id) {
   S.decorMode = false; treeSvg.classList.remove('decor-mode');
   setSubpage(true);
   setCard(`<div class="center"><div class="spinner"></div></div>`);
+  const stillHere = () => S.view === 'tree' && location.hash.indexOf('#/tree/' + id) === 0;
+  const uidQ = encodeURIComponent(getUid());
   let g;
-  try { g = await api(`/api/games/${id}`); } catch (e) {
+  try { g = await api(`/api/games/${id}?uid=${uidQ}`); } catch (e) {
+    if (!stillHere()) return;
     renderOrnaments([]); renderDecor([]);
     setCard(`<h2 class="center">Упс…</h2><p class="center">Такой ёлки нет или ссылка сломалась.</p><button class="btn btn-yellow" id="toLanding">🎄 На главную</button>`);
     $('#toLanding').addEventListener('click', () => { location.hash = ''; });
     return;
   }
-  if (S.view !== 'tree') return;
+  if (!stillHere()) return;
+  if (!g.can_edit && (localStorage.getItem('yolka_last_game') === id || S.lastGameId === id)) {
+    try {
+      await api(`/api/games/${id}/owner`, { method: 'POST', body: JSON.stringify({ uid: getUid() }) });
+      g = await api(`/api/games/${id}?uid=${uidQ}`);
+    } catch (e) {}
+  }
+  if (!stillHere()) return;
   renderTree(g);
 }
 
 function renderTree(g) {
   S.view = 'tree';
   S.game = g; S.gameId = g.id; S.ownerName = S.ownerName || g.name;
+  applyOutfit(g.outfit || 'classic');
   renderOrnaments(g.ornaments);
   renderDecor(g.decor || []);
+  const d = g.score_details || {};
   const wishesBlock = g.revealed
     ? (g.ornaments.length ? `<div class="wish-box">${g.ornaments.map(o => `<div class="wish-item"><b>${esc(o.name)}:</b> ${esc(o.wish)}</div>`).join('')}</div>` : '')
     : `<div class="wish-lock">🎁 Пожелания откроются ${fmtReveal(g.revealAt)}. Пока видно только, кто уже повесил шарик.</div>`;
+  const rankBadge = g.rank
+    ? `<div class="center"><div class="rank-badge">🏆 #${g.rank} в глобальном рейтинге</div>
+       <div class="rank-sub">Индекс красоты: ${g.score} = 100 + шарики ${d.ornaments || 0} + игрушки ${(d.toys || 0) + (d.unique_toys || 0)} + наряд ${d.outfit || 0}${d.snowman ? ' + снеговик ' + d.snowman : ''}</div></div>`
+    : '';
   setCard(`
     <div class="center">
       <div style="font-size:34px">🎄</div>
       <h2>Ёлка · ${esc(g.name)}</h2>
+      ${rankBadge}
       <p>${g.ornaments.length ? `Шариков на ёлке: <b>${g.ornaments.length}</b>` : 'Пока ни одного шарика. Кидай ссылку друзьям!'}</p>
     </div>
     ${g.players.length ? `<div class="player-list">${g.players.map(p => `<span class="player-chip">${esc(p.name)} — ${p.score} из ${p.total}</span>`).join('')}</div>` : ''}
@@ -911,17 +1099,18 @@ function renderTree(g) {
     <button class="btn btn-yellow" id="shareBtn">📨 Позвать друзей</button>
     <div class="link-box" id="copyLink" title="Нажми, чтобы скопировать">${esc(shareUrl(g.id))}</div>
     <div class="feature-row">
-      <button class="feature-btn" id="openOutfits"><span>👗</span> Наряды</button>
+      <button class="feature-btn" id="openOutfits"><span>👗</span> Наряды и фоны</button>
       <button class="feature-btn" id="openSnowman"><span>⛄</span> Снеговик</button>
     </div>
-    <button class="btn btn-light" id="openDecor">🧸 Нарядить ёлку</button>
+    ${g.can_edit ? '<button class="btn btn-light" id="openDecor">🧸 Нарядить ёлку</button>' : ''}
     <button class="btn btn-light" id="joinGuess">🎁 Хочу угадать эту ёлку</button>
     <button class="btn-back" id="toLanding">← На главную</button>
   `);
   bindShare(g.id, g.name);
   $('#openOutfits').addEventListener('click', openOutfits);
   $('#openSnowman').addEventListener('click', openSnowman);
-  $('#openDecor').addEventListener('click', startDecor);
+  const btnDecor = $('#openDecor');
+  if (btnDecor) btnDecor.addEventListener('click', startDecor);
   $('#joinGuess').addEventListener('click', () => { location.hash = `#/g/${g.id}`; });
   $('#toLanding').addEventListener('click', () => { location.hash = ''; });
 }
@@ -929,6 +1118,7 @@ function renderTree(g) {
 /* ================= КОНСТРУКТОР: НАРЯДИТЬ ЁЛКУ ================= */
 function startDecor() {
   if (!S.game) return;
+  if (!S.game.can_edit) { toast('Нарядить ёлку может только её владелец'); return; }
   S.decorMode = true;
   S.decorDraft = (S.game.decor || []).map(o => ({ ...o }));
   S.view = 'decor';
@@ -965,7 +1155,7 @@ function renderDecorPicker() {
     const btn = $('#decorDone');
     btn.disabled = true;
     try {
-      const res = await api(`/api/games/${S.gameId}/decor`, { method: 'POST', body: JSON.stringify({ decor: S.decorDraft }) });
+      const res = await api(`/api/games/${S.gameId}/decor`, { method: 'POST', body: JSON.stringify({ uid: getUid(), decor: S.decorDraft }) });
       S.game.decor = res.decor || S.decorDraft;
       exitDecor();
       toast('Ёлка наряжена! 🧸');
@@ -1000,17 +1190,21 @@ async function friendRoute(id) {
   S.decorMode = false; treeSvg.classList.remove('decor-mode');
   setSubpage(true);
   setCard(`<div class="center"><div class="spinner"></div></div>`);
+  const stillHere = () => S.view === 'friendIntro' && location.hash.indexOf('#/g/' + id) === 0;
   let g;
-  try { g = await api(`/api/games/${id}`); } catch (e) {
+  try { g = await api(`/api/games/${id}?uid=${encodeURIComponent(getUid())}`); } catch (e) {
+    if (!stillHere()) return;
     renderOrnaments([]); renderDecor([]);
     setCard(`<h2 class="center">Упс…</h2><p class="center">Такой ёлки нет или ссылка сломалась.</p><button class="btn btn-yellow" id="toLanding">🎄 На главную</button>`);
     $('#toLanding').addEventListener('click', () => { location.hash = ''; });
     return;
   }
-  if (S.view !== 'friendIntro') return;
+  if (!stillHere()) return;
   S.game = g; S.gameId = id; S.ownerName = g.name;
+  applyOutfit(g.outfit || 'classic');
   renderOrnaments(g.ornaments);
   renderDecor(g.decor || []);
+  renderSnowman();
   viewFriendIntro();
 }
 
@@ -1088,8 +1282,8 @@ function viewFriendResult() {
     btn.disabled = true;
     try {
       const wish = $('#wishInput').value.trim();
-      await api(`/api/plays/${r.playId}/wish`, { method: 'POST', body: JSON.stringify({ wish }) });
-      try { S.game = await api(`/api/games/${S.gameId}`); } catch (e) {}
+      await api(`/api/plays/${r.playId}/wish`, { method: 'POST', body: JSON.stringify({ wish, token: r.token || '' }) });
+      try { S.game = await api(`/api/games/${S.gameId}?uid=${encodeURIComponent(getUid())}`); } catch (e) {}
       renderOrnaments(S.game.ornaments, true);
       renderDecor(S.game.decor || []);
       chime(1040, 0.12, 0.04);
@@ -1212,7 +1406,7 @@ function initCorners() {
     if (soundOn) chime(880, 0.1, 0.04);
     toast(soundOn ? 'Звук включён' : 'Звук выключен');
   });
-  $('#btnTop').addEventListener('click', () => openLeaderboard('players'));
+  $('#btnTop').addEventListener('click', () => openLeaderboard('global'));
   $('#btnLang').addEventListener('click', () => toast('Пока только русский 😄'));
   $('#modalClose').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
