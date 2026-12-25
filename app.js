@@ -912,7 +912,7 @@ function renderEnvelopeModal() {
     if (!game_id) { toast('Выбери, кому отправить'); return; }
     const fromName = (fromInput && fromInput.value.trim()) || 'Друг';
     if (game_id === '__share__') {
-      const appLink = 'https://tiltowka.github.io/moya-yolka/';
+      const appLink = 'https://t.me/moya_yolka_tilto_bot?start=wish';
       const gd = GIFTS.find(x => x.id === S.wishGift);
       const giftLine = gd ? `\n🎁 Подарок: ${gd.emoji} ${gd.name} — открой конверт в приложении, чтобы он сработал!` : '';
       const shareText = `💌 Пожелание от ${fromName}:\n«${text}»${giftLine}\n\n🎄 Открой «Мою Ёлку»: ${appLink}`;
@@ -1091,7 +1091,7 @@ async function loadLeaderboard(tab) {
 }
 
 /* ================= ССЫЛКИ / ШАРИНГ ================= */
-function shareUrl(gid) { return `${location.origin}${location.pathname}#/g/${gid}`; }
+function shareUrl(gid) { return `https://t.me/moya_yolka_tilto_bot?start=g_${gid}`; }
 function shareLink(url, text) {
   const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(share); return; } catch (e) {} }
