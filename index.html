@@ -15,6 +15,68 @@
 <div id="app">
   <div class="aurora a1"></div>
   <div class="aurora a2"></div>
+
+  <div class="fx fx-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="fx fx-space" aria-hidden="true">
+    <span class="space-saturn"></span>
+    <span class="space-mars"></span>
+    <span class="space-venus"></span>
+    <span class="space-jupiter"></span>
+    <span class="space-moonlet"></span>
+    <span class="shooting"></span>
+  </div>
+
+  <div class="fx fx-parade" aria-hidden="true">
+    <span class="pp pp1"></span><span class="pp pp2"></span><span class="pp pp3"></span>
+    <span class="pp pp4"></span><span class="pp pp5"></span><span class="pp pp6"></span><span class="pp pp7"></span>
+  </div>
+
+  <div class="fx fx-santa" aria-hidden="true">
+    <div class="santa">
+      <svg viewBox="0 0 300 96" width="100%" height="100%">
+        <!-- упряжка: олени -->
+        <g fill="none" stroke="#ffd9a0" stroke-width="2.6" stroke-linecap="round" opacity=".85">
+          <path d="M177 54 Q205 42 236 50"/>
+        </g>
+        <g fill="#a8663d">
+          <ellipse cx="36" cy="52" rx="20" ry="10"/><circle cx="17" cy="45" r="7"/><path d="M12 40 L8 28 M16 38 L18 25 M22 39 L28 28" stroke="#ffd166" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M30 60 L24 76 M40 61 L40 78 M50 60 L58 75" stroke="#a8663d" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M54 48 Q62 42 67 50" stroke="#a8663d" stroke-width="2.4" fill="none"/>
+        </g>
+        <g fill="#b9784b">
+          <ellipse cx="106" cy="54" rx="20" ry="10"/><circle cx="87" cy="47" r="7"/><path d="M82 42 L78 30 M86 40 L88 27 M92 41 L98 30" stroke="#ffd166" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M100 62 L94 78 M110 63 L110 80 M120 62 L128 77" stroke="#b9784b" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M124 50 Q132 44 137 52" stroke="#b9784b" stroke-width="2.4" fill="none"/>
+        </g>
+        <!-- сани -->
+        <path d="M196 72 Q236 82 276 72" fill="none" stroke="#ffd166" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M280 72 Q290 70 288 60" fill="none" stroke="#ffd166" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M204 52 L262 52 Q272 52 268 66 L198 66 Q190 62 204 52 Z" fill="#d64242"/>
+        <rect x="198" y="62" width="74" height="7" rx="3" fill="#a92f2f"/>
+        <!-- мешок и подарки -->
+        <path d="M256 50 Q274 38 282 54 Q280 68 262 66 Z" fill="#8a5a2b"/>
+        <rect x="264" y="42" width="14" height="14" rx="2" fill="#ffd166"/><rect x="269" y="42" width="4" height="14" fill="#ef476f"/>
+        <!-- Дед Мороз -->
+        <g>
+          <circle cx="226" cy="26" r="11" fill="#ffe0bd"/>
+          <path d="M212 22 L240 22 L232 4 Q226 0 220 4 Z" fill="#d64242"/>
+          <rect x="211" y="20" width="31" height="6" rx="3" fill="#fff"/>
+          <circle cx="236" cy="20" r="3.5" fill="#fff"/>
+          <path d="M214 34 Q226 48 238 34 Q244 52 228 58 L214 58 Q200 50 208 38 Z" fill="#d64242"/>
+          <path d="M214 34 Q226 46 238 34 Q232 42 226 42 Q220 42 214 34 Z" fill="#fff"/>
+          <circle cx="228" cy="44" r="2.2" fill="#fff"/>
+          <path d="M206 50 Q198 44 200 34" fill="none" stroke="#d64242" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="200" cy="33" r="4" fill="#ffe0bd"/>
+        </g>
+        <g fill="#ffe9a8">
+          <circle cx="150" cy="20" r="1.6"/><circle cx="170" cy="34" r="1.3"/><circle cx="290" cy="24" r="1.5"/><circle cx="66" cy="20" r="1.4"/><circle cx="18" cy="64" r="1.3"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <canvas id="fxCanvas"></canvas>
   <div class="moon"></div>
   <div id="stars" class="stars"></div>
   <div id="snow" class="snow"></div>
@@ -30,7 +92,7 @@
   <main class="stage">
     <div class="tree-wrap">
       <h1 class="hero">Ёлка, которую<span>наряжают друзья</span></h1>
-      <svg id="treeSvg" viewBox="0 0 560 680" role="img" aria-label="Новогодняя ёлка">
+      <svg id="treeSvg" viewBox="0 0 600 680" role="img" aria-label="Новогодняя ёлка">
         <defs>
           <linearGradient id="tierA" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" class="stA1"/><stop offset="1" class="stA2"/>
@@ -56,7 +118,7 @@
             <feGaussianBlur stdDeviation="4.5" result="b"/>
             <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
-          <clipPath id="snowClip"><rect x="371" y="412" width="190" height="230" rx="14"/></clipPath>
+          <clipPath id="snowClip"><rect x="400" y="412" width="190" height="230" rx="14"/></clipPath>
         </defs>
         <g id="groundShadow"></g>
         <g id="treeShape"></g>
