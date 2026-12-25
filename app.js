@@ -757,16 +757,36 @@ function giftOwned(id) {
   const g = GIFTS.find(x => x.id === id);
   return !!(g && (g.price === 0 || (S.profile.gifts || []).includes(id)));
 }
-function openEnvelope() {
+async function openEnvelope() {
   if (!S.envelopeWish) S.envelopeWish = WISHES[Math.floor(Math.random() * WISHES.length)];
   showModal();
+  modalContent.innerHTML = `<h2 class="center">💌 Письмо с пожеланием</h2><div class="spinner"></div>`;
+  try {
+    const [inbox, rec] = await Promise.all([
+      api('/api/wishes/inbox?uid=' + encodeURIComponent(getUid())),
+      api('/api/wishes/recipients?uid=' + encodeURIComponent(getUid())),
+    ]);
+    S.inbox = inbox.items || [];
+    S.recipients = rec.items || [];
+  } catch (e) { S.inbox = S.inbox || []; S.recipients = S.recipients || []; }
+  const g = treeContext();
+  if (!S.envTo || !S.recipients.some(r => r.game_id === S.envTo)) {
+    if (g && S.recipients.some(r => r.game_id === g.id)) S.envTo = g.id;
+    else {
+      const other = S.recipients.find(r => !r.mine);
+      S.envTo = other ? other.game_id : (S.recipients[0] ? S.recipients[0].game_id : '');
+    }
+  }
   renderEnvelopeModal();
 }
 function renderEnvelopeModal() {
+  const inbox = S.inbox || [];
+  const rec = S.recipients || [];
   modalContent.innerHTML = `
     <h2 class="center">💌 Письмо с пожеланием</h2>
     <div class="env-preview">${envelopeSVG()}</div>
     <div class="env-wish">«${esc(S.envelopeWish)}»</div>
+    ${inbox.length ? `<div class="env-inbox"><div class="env-sub">💌 Пожелания для тебя</div>${inbox.slice(0, 6).map(w => `<div class="inbox-item"><b>${esc(w.from_name)}:</b> ${esc(w.text)}</div>`).join('')}</div>` : ''}
     <p class="center small" style="margin-top:10px">Внутри конверта — подарок с эффектом. Открой его!</p>
     <div class="gift-list">
       ${GIFTS.map(g => {
@@ -779,6 +799,16 @@ function renderEnvelopeModal() {
       }).join('')}
     </div>
     <p class="ball-note">Бесплатные эффекты доступны сразу, платный открывается за звёзды и остаётся в твоём инвентаре.</p>
+    <div class="env-write">
+      <div class="env-sub">✍️ Написать своё пожелание</div>
+      <textarea id="ownWishText" class="field" maxlength="300" placeholder="Напиши тёплые слова…"></textarea>
+      <label class="env-label" for="ownWishTo">Кому отправить</label>
+      <select id="ownWishTo" class="field">
+        ${rec.length ? rec.map(r => `<option value="${r.game_id}" ${r.game_id === S.envTo ? 'selected' : ''}>Ёлка ${esc(r.name)}${r.mine ? ' (себе)' : ''}</option>`).join('') : '<option value="">Пока некому — позови друзей</option>'}
+      </select>
+      <button class="btn btn-yellow" id="ownWishSend" ${rec.length ? '' : 'disabled'}>Отправить пожелание 💌</button>
+      <p class="ball-note">Получатель увидит пожелание в своём конверте, а если он в Телеге — бот ещё и пришлёт уведомление.</p>
+    </div>
     <button class="btn btn-light" id="closeEnv">Закрыть</button>
   `;
   modalContent.querySelectorAll('.gift-btn').forEach(b => b.addEventListener('click', () => {
@@ -797,9 +827,29 @@ function renderEnvelopeModal() {
       });
     }
   }));
+  const toSel = $('#ownWishTo');
+  if (toSel) toSel.addEventListener('change', () => { S.envTo = toSel.value; });
+  const send = $('#ownWishSend');
+  if (send) send.addEventListener('click', async () => {
+    const ta = $('#ownWishText');
+    const text = (ta.value || '').trim();
+    if (!text) { toast('Напиши пожелание'); ta.focus(); return; }
+    const game_id = toSel ? toSel.value : S.envTo;
+    if (!game_id) { toast('Выбери, кому отправить'); return; }
+    send.disabled = true;
+    try {
+      const from_name = S.ownerName || localStorage.getItem('yolka_name') || userFirstName() || 'Друг';
+      await api('/api/wishes/send', { method: 'POST', body: JSON.stringify({ uid: getUid(), game_id, text, from_name }) });
+      ta.value = '';
+      toast('Пожелание отправлено! 💌');
+    } catch (e) {
+      if (String(e.message).includes('no_owner')) toast('У этой ёлки нет владельца');
+      else toast('Не получилось отправить :(');
+    }
+    send.disabled = false;
+  });
   $('#closeEnv').addEventListener('click', closeModal);
 }
-
 function playGiftEffect(kind) {
   const box = document.getElementById('giftFx');
   if (!box) return;
