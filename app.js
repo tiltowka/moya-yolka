@@ -783,28 +783,14 @@ function playInboxGift(w) {
 }
 async function openEnvelope() {
   if (!S.envelopeWish) S.envelopeWish = WISHES[Math.floor(Math.random() * WISHES.length)];
-  if (!S.wishDraft) S.wishDraft = { text: '', from: '', to: '' };
+  if (!S.wishDraft) S.wishDraft = { text: '', from: '' };
   showModal();
   modalContent.innerHTML = `<h2 class="center">💌 Письмо с пожеланием</h2><div class="spinner"></div>`;
   try {
-    const [inbox, rec] = await Promise.all([
-      api('/api/wishes/inbox?uid=' + encodeURIComponent(getUid())),
-      api('/api/wishes/recipients?uid=' + encodeURIComponent(getUid())),
-    ]);
+    const inbox = await api('/api/wishes/inbox?uid=' + encodeURIComponent(getUid()));
     S.inbox = inbox.items || [];
-    S.recipients = rec.items || [];
-  } catch (e) { S.inbox = S.inbox || []; S.recipients = S.recipients || []; }
-  const g = treeContext();
-  if (!S.wishDraft.to || (S.wishDraft.to !== '__share__' && !S.recipients.some(r => r.game_id === S.wishDraft.to))) {
-    if (g && S.recipients.some(r => r.game_id === g.id) && !g.can_edit) S.wishDraft.to = g.id;
-    else {
-      const other = S.recipients.find(r => !r.mine);
-      S.wishDraft.to = other ? other.game_id : (S.recipients[0] ? S.recipients[0].game_id : '__share__');
-    }
-  }
-  S.envTo = S.wishDraft.to;
+  } catch (e) { S.inbox = S.inbox || []; }
   renderEnvelopeModal();
-  // авто-открытие первого непрочитанного пожелания/подарка
   const unread = (S.inbox || []).filter(w => !w.opened);
   if (unread.length) {
     const withGift = unread.find(w => w.gift);
@@ -820,11 +806,9 @@ async function openEnvelope() {
 }
 function renderEnvelopeModal() {
   const inbox = S.inbox || [];
-  const rec = S.recipients || [];
-  if (!S.wishDraft) S.wishDraft = { text: '', from: '', to: S.envTo || '__share__' };
+  if (!S.wishDraft) S.wishDraft = { text: '', from: '' };
   const draft = S.wishDraft;
   const fromDefault = draft.from || S.ownerName || localStorage.getItem('yolka_name') || userFirstName() || '';
-  const toVal = draft.to || S.envTo || '__share__';
   const selGift = S.wishGift || '';
   modalContent.innerHTML = `
     <h2 class="center">💌 Письмо с пожеланием</h2>
@@ -841,7 +825,7 @@ function renderEnvelopeModal() {
     </div>
     <div class="env-write">
       <div class="env-sub">🎁 Подарок к твоему пожеланию</div>
-      <p class="ball-note">Выбери эффект — он сработает у получателя, когда тот откроет конверт.</p>
+      <p class="ball-note">Выбери эффект — он сработает у получателя, когда тот откроет конверт по твоей ссылке.</p>
       <div class="gift-list" id="wishGiftList">
         ${GIFTS.map(g => {
           const own = giftOwned(g.id);
@@ -857,31 +841,15 @@ function renderEnvelopeModal() {
       <div class="env-sub">✍️ Написать своё пожелание</div>
       <input id="ownWishFrom" class="field" maxlength="40" placeholder="Твоё имя (кто отправил)" value="${esc(fromDefault)}">
       <textarea id="ownWishText" class="field" maxlength="300" placeholder="Напиши тёплые слова…">${esc(draft.text || '')}</textarea>
-      <label class="env-label" for="ownWishTo">Кому отправить</label>
-      <select id="ownWishTo" class="field">
-        <option value="__share__" ${toVal === '__share__' ? 'selected' : ''}>📤 Любой контакт или чат в Телеграме</option>
-        ${rec.map(r => `<option value="${r.game_id}" ${r.game_id === toVal ? 'selected' : ''}>Ёлка ${esc(r.name)}${r.mine ? ' (себе)' : ''}</option>`).join('')}
-      </select>
-      <button class="btn btn-yellow" id="ownWishSend"></button>
+      <button class="btn btn-yellow" id="ownWishSend">📤 Отправить в Telegram 💌</button>
       <div id="ownWishResult" class="wish-result" style="display:none"></div>
-      <p class="ball-note">Ёлкам — пожелание и подарок придут в конверт получателя (и уведомлением в Телеге со ссылкой). Любому контакту/чату — откроется список чатов Телеграма, а в тексте будет ссылка на приложение.</p>
+      <p class="ball-note">Напиши пожелание, выбери подарок и жми кнопку — откроется список чатов и контактов Телеграма. Получатель откроет ссылку, увидит конверт, а подарок сработает у него.</p>
     </div>
     <button class="btn btn-light" id="closeEnv">Закрыть</button>
   `;
-  const fromInput = $('#ownWishFrom'), ta = $('#ownWishText'), toSel = $('#ownWishTo'), send = $('#ownWishSend');
+  const fromInput = $('#ownWishFrom'), ta = $('#ownWishText'), send = $('#ownWishSend');
   if (fromInput) fromInput.addEventListener('input', () => { S.wishDraft.from = fromInput.value; });
   if (ta) ta.addEventListener('input', () => { S.wishDraft.text = ta.value; });
-  if (toSel) toSel.addEventListener('change', () => { S.wishDraft.to = toSel.value; S.envTo = toSel.value; syncSendLabel(); });
-  const syncSendLabel = () => {
-    if (!send) return;
-    const val = toSel ? toSel.value : S.wishDraft.to;
-    if (val === '__share__') { send.textContent = '📤 Выбрать чат в Телеграме'; return; }
-    const opt = toSel && toSel.selectedOptions ? toSel.selectedOptions[0] : null;
-    const giftPart = selGift ? ` + ${GIFTS.find(x => x.id === selGift).emoji}` : '';
-    send.textContent = opt ? `Отправить: ${opt.textContent}${giftPart} 💌` : 'Отправить пожелание 💌';
-  };
-  syncSendLabel();
-  // выбор подарка (для получателя)
   modalContent.querySelectorAll('#wishGiftList .gift-btn').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.gift;
     if (giftOwned(id)) {
@@ -897,7 +865,6 @@ function renderEnvelopeModal() {
       });
     }
   }));
-  // открыть подарок из входящего пожелания
   modalContent.querySelectorAll('.inbox-gift-btn').forEach(b => b.addEventListener('click', () => {
     const w = (S.inbox || []).find(x => String(x.id) === b.dataset.wid);
     if (!w) return;
@@ -908,66 +875,31 @@ function renderEnvelopeModal() {
   if (send) send.addEventListener('click', async () => {
     const text = (ta.value || '').trim();
     if (!text) { toast('Напиши пожелание'); ta.focus(); return; }
-    const game_id = toSel ? toSel.value : S.wishDraft.to;
-    if (!game_id) { toast('Выбери, кому отправить'); return; }
     const fromName = (fromInput && fromInput.value.trim()) || 'Друг';
-    if (game_id === '__share__') {
-      send.disabled = true;
-      try {
-        const res = await api('/api/wishes/send', { method: 'POST', body: JSON.stringify({ uid: getUid(), game_id: '', text, from_name: fromName, gift: S.wishGift || '' }) });
-        const link = `https://t.me/moya_yolka_tilto_bot?startapp=w_${res.id}`;
-        const gd = GIFTS.find(x => x.id === S.wishGift);
-        const giftLine = gd ? `\n🎁 Внутри подарок: ${gd.emoji} ${gd.name}` : '';
-        const shareText = `💌 Пожелание от ${fromName}:\n«${text}»${giftLine}\n\n🎄 Открой конверт по ссылке — там подарок и своя ёлка: ${link}`;
-        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
-        S.wishDraft.text = ''; if (ta) ta.value = '';
-        toast('Открываю чаты Телеграма…');
-        if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); send.disabled = false; return; } catch (e) {} }
-        if (tg && tg.openLink) { try { tg.openLink(shareUrl); send.disabled = false; return; } catch (e) {} }
-        const w = window.open(shareUrl, '_blank');
-        if (!w) window.location.href = shareUrl;
-      } catch (e) {
-        const m = String(e.message || '');
-        if (m.includes('gift_not_owned')) toast('Сначала купи этот подарок за звёзды');
-        else toast('Не получилось создать ссылку :(');
-      }
-      send.disabled = false;
-      return;
-    }
     send.disabled = true;
     try {
-      await api('/api/wishes/send', { method: 'POST', body: JSON.stringify({ uid: getUid(), game_id, text, from_name: fromName, gift: S.wishGift || '' }) });
-      if (fromInput && fromInput.value.trim()) localStorage.setItem('yolka_name', fromInput.value.trim());
-      S.wishDraft.text = ''; ta.value = '';
-      const r = (S.recipients || []).find(x => String(x.game_id) === String(game_id));
-      const isMine = !!(r && r.mine);
+      const res = await api('/api/wishes/send', { method: 'POST', body: JSON.stringify({ uid: getUid(), game_id: '', text, from_name: fromName, gift: S.wishGift || '' }) });
+      const link = `https://t.me/moya_yolka_tilto_bot?startapp=w_${res.id}`;
       const gd = GIFTS.find(x => x.id === S.wishGift);
-      const giftMsg = gd ? ` с подарком ${gd.emoji} «${gd.name}»` : '';
-      const msg = r
-        ? `✅ Отправлено → «Ёлка ${esc(r.name)}»${giftMsg}. ${isMine ? 'Смотри «Пожелания для тебя» ↑' : 'Подарок сработает у получателя, когда он откроет конверт.'}`
-        : '✅ Пожелание отправлено!';
-      const res = $('#ownWishResult');
-      if (res) { res.innerHTML = msg; res.style.display = 'block'; }
-      toast(r ? `Отправлено → Ёлка «${r.name}»` : 'Пожелание отправлено! 💌');
-      if (isMine) {
-        const box = $('#envInbox'), items = $('#envInboxItems');
-        const newWish = { id: -Date.now(), from_name: fromName, text, gift: S.wishGift || '', opened: false };
-        S.inbox.unshift(newWish);
-        if (box && items) {
-          box.style.display = '';
-          const div = document.createElement('div');
-          div.className = 'inbox-item';
-          div.innerHTML = `<div><b>${esc(fromName)}:</b> ${esc(text)}</div>${newWish.gift ? `<button class="inbox-gift-btn" data-wid="${newWish.id}" data-gift="${esc(newWish.gift)}">🎁 Открыть подарок: ${esc(giftName(newWish.gift))}</button>` : ''}`;
-          items.insertBefore(div, items.firstChild);
-          const btn = div.querySelector('.inbox-gift-btn');
-          if (btn) btn.addEventListener('click', () => { playInboxGift(newWish); });
-        }
+      const giftLine = gd ? `\n🎁 Внутри подарок: ${gd.emoji} ${gd.name}` : '';
+      const shareText = `💌 Пожелание от ${fromName}:\n«${text}»${giftLine}\n\n🎄 Открой конверт по ссылке — внутри подарок и своя ёлка: ${link}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+      S.wishDraft.text = ''; if (ta) ta.value = '';
+      if (fromInput && fromInput.value.trim()) localStorage.setItem('yolka_name', fromInput.value.trim());
+      const resBox = $('#ownWishResult');
+      if (resBox) {
+        resBox.innerHTML = `✅ Пожелание готово! Открываю чаты Телеграма…<br>Если список не открылся — <a href="${link}" target="_blank" style="color:#ffd166">ссылка на конверт</a>:<br><span style="font-size:11px;word-break:break-all">${link}</span>`;
+        resBox.style.display = 'block';
       }
+      toast('Выбери чат или контакт в Телеграме 💌');
+      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); send.disabled = false; return; } catch (e) {} }
+      if (tg && tg.openLink) { try { tg.openLink(shareUrl); send.disabled = false; return; } catch (e) {} }
+      const w = window.open(shareUrl, '_blank');
+      if (!w) window.location.href = shareUrl;
     } catch (e) {
       const m = String(e.message || '');
       if (m.includes('gift_not_owned')) toast('Сначала купи этот подарок за звёзды');
-      else if (m.includes('no_owner')) toast('У этой ёлки нет владельца');
-      else toast('Не получилось отправить :(');
+      else toast('Не получилось создать ссылку :(');
     }
     send.disabled = false;
   });
