@@ -7,7 +7,20 @@
   --orn1: #ef476f; --orn2: #4cc9f0; --orn3: #ffd166; --orn4: #f78c6b;
   --snow: #f3fbff;
   --aurora1: #43e6b8; --aurora2: #6c7cff;
+  --bg1: #0a1638; --bg2: #081231; --bg3: #050b1f;
+  --glowA: #132c63; --glowB: #10204d;
   --ink: #f2f7ff; --ink-muted: #b6c9ee;
+}
+/* бесплатный наряд «Дед Мороз летит» */
+body[data-outfit="santa"] {
+  --tierA1: #e85858; --tierA2: #8f1d2c; --tierB1: #d14141; --tierB2: #741522;
+  --star1: #fff6c9; --star2: #ffd45c; --star3: #d99a1c; --starStroke: #c98f1a;
+  --light1: #ffd166; --light2: #ffffff; --light3: #ff9f6b; --light4: #ffe08a; --light5: #ff7a90;
+  --orn1: #ffd166; --orn2: #ef476f; --orn3: #ffffff; --orn4: #ff9f6b;
+  --snow: #fff8f2;
+  --aurora1: #ff7a7a; --aurora2: #ffd166;
+  --bg1: #1c1036; --bg2: #150a28; --bg3: #0b0518;
+  --glowA: #3a1840; --glowB: #2a1230;
 }
 body[data-outfit="aurora"] {
   --tierA1: #58e8d8; --tierA2: #14718c; --tierB1: #3bc9cf; --tierB2: #0f567a;
@@ -16,6 +29,8 @@ body[data-outfit="aurora"] {
   --orn1: #7ff7e0; --orn2: #c9a8ff; --orn3: #ffd166; --orn4: #5fd0ff;
   --snow: #f0fbff;
   --aurora1: #3ff5d2; --aurora2: #7d7bff;
+  --bg1: #051a2e; --bg2: #061426; --bg3: #030a16;
+  --glowA: #0d3a48; --glowB: #1b2258;
 }
 body[data-outfit="royal"] {
   --tierA1: #c04364; --tierA2: #5b1230; --tierB1: #942649; --tierB2: #430d22;
@@ -23,7 +38,9 @@ body[data-outfit="royal"] {
   --light1: #ffd166; --light2: #ff8fa3; --light3: #ffb86b; --light4: #ffe08a; --light5: #ff7a90;
   --orn1: #ffd166; --orn2: #ff8fa3; --orn3: #fff1c9; --orn4: #ffb86b;
   --snow: #fff6fb;
-  --aurora1: #ff7aa8; --aurora2: #ffcf6b;
+  --aurora1: #ff5c8a; --aurora2: #ffcf6b;
+  --bg1: #240a24; --bg2: #17051a; --bg3: #0b020d;
+  --glowA: #4a1032; --glowB: #2e0c2a;
 }
 body[data-outfit="neon"] {
   --tierA1: #1be7ff; --tierA2: #0b3d82; --tierB1: #2a7bff; --tierB2: #141a5e;
@@ -32,6 +49,8 @@ body[data-outfit="neon"] {
   --orn1: #ff4fd8; --orn2: #3df5ff; --orn3: #c8ff4d; --orn4: #ff8a3d;
   --snow: #eef7ff;
   --aurora1: #ff4fd8; --aurora2: #3df5ff;
+  --bg1: #0d0934; --bg2: #0a0524; --bg3: #040213;
+  --glowA: #2a1160; --glowB: #141a66;
 }
 body[data-outfit="ice"] {
   --tierA1: #e2f7ff; --tierA2: #7fb5d9; --tierB1: #c4ebfc; --tierB2: #5f9cc7;
@@ -40,6 +59,8 @@ body[data-outfit="ice"] {
   --orn1: #ffffff; --orn2: #8fdcff; --orn3: #c9b8ff; --orn4: #4cc9f0;
   --snow: #ffffff;
   --aurora1: #8fe6ff; --aurora2: #b7a6ff;
+  --bg1: #072038; --bg2: #05172b; --bg3: #030b18;
+  --glowA: #0e3e66; --glowB: #1a335e;
 }
 
 * { box-sizing: border-box; }
@@ -55,9 +76,10 @@ body {
 #app {
   position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   background:
-    radial-gradient(ellipse at 20% 8%, #132c63 0%, transparent 52%),
-    radial-gradient(ellipse at 88% 92%, #10204d 0%, transparent 55%),
-    linear-gradient(180deg, #0a1638 0%, #081231 45%, #050b1f 100%);
+    radial-gradient(ellipse at 20% 8%, var(--glowA) 0%, transparent 52%),
+    radial-gradient(ellipse at 88% 92%, var(--glowB) 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+  transition: background .5s ease;
 }
 
 /* фон */
@@ -66,6 +88,62 @@ body {
 .aurora.a2 { width: 58vw; height: 42vw; right: -12vw; top: 10vh; background: radial-gradient(closest-side, var(--aurora2), transparent 72%); animation: auroraB 21s ease-in-out infinite alternate; }
 @keyframes auroraA { from { transform: translate(-2vw, -1vh) scale(1); opacity: .34; } to { transform: translate(3vw, 2vh) scale(1.08); opacity: .52; } }
 @keyframes auroraB { from { transform: translate(2vw, 1vh) scale(1.04); opacity: .38; } to { transform: translate(-3vw, -2vh) scale(.96); opacity: .55; } }
+
+/* ===== фоновые эффекты для нарядов ===== */
+.fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; opacity: 0; visibility: hidden; transition: opacity .6s ease; }
+body[data-outfit="aurora"] .fx-aurora,
+body[data-outfit="neon"] .fx-space,
+body[data-outfit="ice"] .fx-parade,
+body[data-outfit="santa"] .fx-santa { opacity: 1; visibility: visible; }
+
+/* северное сияние */
+.fx-aurora i { position: absolute; left: -20%; width: 140%; height: 34vh; filter: blur(26px); opacity: .5; border-radius: 50%; mix-blend-mode: screen; }
+.fx-aurora i:nth-child(1) { top: 2vh; background: linear-gradient(90deg, transparent 5%, #45ffd6 30%, #6a7dff 55%, transparent 85%); transform: rotate(-7deg) skewX(-18deg); animation: auroraWave 9s ease-in-out infinite alternate; }
+.fx-aurora i:nth-child(2) { top: 16vh; background: linear-gradient(90deg, transparent 10%, #7d6bff 35%, #45ffd6 65%, transparent 92%); transform: rotate(6deg) skewX(14deg); opacity: .38; animation: auroraWave 12s ease-in-out infinite alternate-reverse; }
+.fx-aurora i:nth-child(3) { top: 6vh; background: linear-gradient(90deg, transparent 20%, #c77dff 45%, #3ff5d2 70%, transparent 95%); transform: rotate(-2deg); opacity: .3; animation: auroraWave 14s ease-in-out infinite alternate; }
+@keyframes auroraWave { from { transform: translateX(-4vw) rotate(-5deg) skewX(-12deg) scaleY(1); } to { transform: translateX(4vw) rotate(4deg) skewX(10deg) scaleY(1.18); } }
+
+/* космос */
+.moon { transition: opacity .4s ease; }
+body[data-outfit="neon"] .moon, body[data-outfit="ice"] .moon, body[data-outfit="santa"] .moon { opacity: 0; }
+body[data-outfit="royal"] .moon { opacity: .35; }
+.fx-space .planet { position: absolute; border-radius: 50%; pointer-events: none; }
+.space-saturn { position: absolute; top: 7vh; right: 24vw; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #ffe6a8, #e0a45c 45%, #8f5b2a 100%); box-shadow: 0 0 40px rgba(255,200,120,.35); animation: floaty 9s ease-in-out infinite alternate; }
+.space-saturn::after { content: ''; position: absolute; left: 50%; top: 50%; width: 210px; height: 48px; border-radius: 50%; border: 9px solid rgba(255, 226, 170, .55); border-bottom-color: rgba(200,150,90,.25); transform: translate(-50%, -50%) rotate(-18deg); }
+.space-mars { position: absolute; top: 44vh; left: 5vw; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #ffb08a, #d4553a 55%, #7a2418 100%); box-shadow: 0 0 22px rgba(255,120,80,.3); animation: floaty 7s ease-in-out infinite alternate-reverse; }
+.space-venus { position: absolute; top: 20vh; left: 14vw; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #fff0b8, #e9b949 60%, #9b7420 100%); animation: floaty 6s ease-in-out infinite alternate; }
+.space-jupiter { position: absolute; top: 12vh; left: 38vw; width: 66px; height: 66px; border-radius: 50%; background: repeating-linear-gradient(8deg, #f3d0a4 0 9px, #d99c6b 9px 16px, #e8b989 16px 24px); box-shadow: inset -10px -8px 18px rgba(60,20,10,.45), 0 0 26px rgba(255,200,150,.22); animation: floaty 11s ease-in-out infinite alternate-reverse; }
+.space-moonlet { position: absolute; top: 33vh; right: 8vw; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #f3f7ff, #9aa8c4 70%); animation: floaty 5s ease-in-out infinite alternate; }
+.shooting { position: absolute; top: 10vh; left: -10vw; width: 140px; height: 2px; background: linear-gradient(90deg, transparent, #fff); border-radius: 99px; filter: drop-shadow(0 0 6px #fff); transform: rotate(18deg); opacity: 0; animation: shoot 7s linear infinite; }
+.shooting::after { content: ''; position: absolute; right: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #9fe8ff; }
+@keyframes shoot { 0% { transform: translate(0,0) rotate(18deg); opacity: 0; } 4% { opacity: 1; } 16% { transform: translate(70vw, 22vh) rotate(18deg); opacity: 0; } 100% { opacity: 0; } }
+@keyframes floaty { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
+
+/* парад планет */
+.fx-parade .pp { position: absolute; border-radius: 50%; animation: paradeBob 6s ease-in-out infinite alternate; box-shadow: 0 0 26px rgba(150,220,255,.28); }
+.fx-parade .pp::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.65), transparent 42%); }
+.pp1 { left: 4vw; top: 29vh; width: 34px; height: 34px; background: radial-gradient(circle at 35% 32%, #ffe1b8, #d98b5a 65%, #7d4626); animation-delay: -1s; }
+.pp2 { left: 15vw; top: 17vh; width: 20px; height: 20px; background: radial-gradient(circle at 35% 32%, #fff2c2, #e2b85a 65%, #8f6b25); animation-delay: -2s; }
+.pp3 { left: 28vw; top: 8vh; width: 52px; height: 52px; background: radial-gradient(circle at 35% 32%, #bff0ff, #5fb6e8 62%, #2a6c9e); box-shadow: 0 0 34px rgba(120,210,255,.45); animation-delay: -3s; }
+.pp4 { left: 44vw; top: 4vh; width: 78px; height: 78px; background: repeating-linear-gradient(12deg, #d6c3ff 0 9px, #a88cff 9px 16px, #7a63d8 16px 25px); animation-delay: -4s; }
+.pp5 { left: 63vw; top: 9vh; width: 32px; height: 32px; background: radial-gradient(circle at 35% 32%, #ffc2c2, #e05555 62%, #8a2424); animation-delay: -1.5s; }
+.pp6 { left: 76vw; top: 19vh; width: 58px; height: 58px; background: radial-gradient(circle at 35% 32%, #fff6d6, #f0c76b 60%, #9e7a30); animation-delay: -2.5s; }
+.pp6::before { content: ''; position: absolute; left: 50%; top: 50%; width: 96px; height: 22px; border-radius: 50%; border: 5px solid rgba(210,235,255,.6); transform: translate(-50%, -50%) rotate(-14deg); }
+.pp7 { left: 88vw; top: 33vh; width: 26px; height: 26px; background: radial-gradient(circle at 35% 32%, #d8fdff, #6ed3e0 65%, #2b7f8f); animation-delay: -3.5s; }
+@keyframes paradeBob { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
+
+/* летящий Дед Мороз */
+.fx-santa .santa { position: absolute; top: 8vh; left: 0; width: min(420px, 58vw); filter: drop-shadow(0 10px 18px rgba(0,0,0,.4)) drop-shadow(0 0 26px rgba(255,190,120,.25)); animation: santaFly 26s linear infinite; will-change: transform; }
+@keyframes santaFly {
+  0% { transform: translateX(108vw) translateY(0) rotate(-3deg); }
+  25% { transform: translateX(72vw) translateY(-2.2vh) rotate(1.5deg); }
+  50% { transform: translateX(40vw) translateY(1.5vh) rotate(-1deg); }
+  75% { transform: translateX(8vw) translateY(-1.6vh) rotate(1.5deg); }
+  100% { transform: translateX(-45vw) translateY(0) rotate(-3deg); }
+}
+
+#fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+body[data-outfit="royal"] #fxCanvas { opacity: 1; }
 
 .moon {
   position: absolute; z-index: 0; width: 86px; height: 86px; border-radius: 50%;
@@ -142,6 +220,8 @@ body.subpage #treeSvg { height: min(88vh, 51vw); }
 .lt1 { fill: var(--light1); } .lt2 { fill: var(--light2); } .lt3 { fill: var(--light3); } .lt4 { fill: var(--light4); } .lt5 { fill: var(--light5); }
 .o1 { fill: var(--orn1); } .o2 { fill: var(--orn2); } .o3 { fill: var(--orn3); } .o4 { fill: var(--orn4); }
 .snowfill { fill: var(--snow); }
+.sparkle { animation: sparkleTw 2.8s ease-in-out infinite alternate; }
+@keyframes sparkleTw { from { opacity: .12; } to { opacity: .95; } }
 .orn-pop { animation: ornDrop .55s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes ornDrop { 0% { opacity: 0; transform: translateY(-46px) scale(.5); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 .toy-pop { animation: ornDrop .4s cubic-bezier(.2,1.4,.4,1) both; }
@@ -365,6 +445,15 @@ textarea.field { resize: none; min-height: 92px; line-height: 1.35; }
 .link-box { margin-top: 10px; padding: 10px 12px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(170,206,255,.24); border-radius: 12px; font-size: 13px; font-weight: 700; color: #9fb5dc; word-break: break-all; user-select: text; text-align: left; cursor: pointer; }
 .link-box:hover { background: rgba(255,255,255,.1); }
 
+/* глобальный рейтинг / индекс красоты */
+.rank-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(90deg, rgba(255,209,102,.24), rgba(255,209,102,.07)); border: 1.5px solid rgba(255,209,102,.5); color: #ffe1a3; font-weight: 900; font-size: 13.5px; }
+.rank-sub { margin-top: 5px; font-size: 11.5px; color: #93aad4; font-weight: 700; }
+.lb-item .score { margin-left: auto; font-size: 13px; font-weight: 900; color: #ffd166; white-space: nowrap; }
+.lb-item .who small { opacity: .55; font-weight: 700; }
+.tab { font-size: 13px; padding: 9px 4px; }
+.outfit-grid { grid-template-columns: 1fr 1fr; }
+.free-tag { color: #7ff0cf; }
+
 /* мобилка */
 @media (max-width: 900px) {
   body { overflow-y: auto; }
@@ -391,6 +480,16 @@ textarea.field { resize: none; min-height: 92px; line-height: 1.35; }
   .card p { font-size: 15px; }
   .pill-card b { font-size: 16px; }
   .modal-box { padding: 24px 16px 18px; max-height: 90vh; }
+  .fx-santa .santa { width: 68vw; top: 4vh; }
+  .space-saturn { width: 74px; height: 74px; right: 8vw; top: 5vh; }
+  .space-saturn::after { width: 128px; height: 30px; border-width: 6px; }
+  .space-jupiter { width: 44px; height: 44px; left: 28vw; }
+  .space-mars { top: 32vh; left: 3vw; width: 32px; height: 32px; }
+  .space-venus { display: none; }
+  .pp4 { width: 52px; height: 52px; }
+  .pp3 { width: 36px; height: 36px; }
+  .pp6 { width: 40px; height: 40px; }
+  .pp6::before { width: 66px; height: 16px; border-width: 4px; }
 }
 @media (max-height: 760px) and (min-width: 901px) {
   .hero { font-size: 24px; }
