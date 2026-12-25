@@ -23,7 +23,8 @@ const S = {
   playResult: null,
   quizLocked: false,
   lastGameId: localStorage.getItem('yolka_last_game') || null,
-  profile: { uid: '', outfits: [], balls: [], snowman: false, active_outfit: 'classic', snowman_drawing: null },
+  profile: { uid: '', outfits: [], balls: [], gifts: [], active_outfit: 'classic' },
+  customDraft: [], envelopeWish: '',
   playBallStyle: 'classic',
   products: null,
   previewOutfit: null,
@@ -188,45 +189,46 @@ function starPts(cx, cy, R, r, n = 5) {
   return pts.join(' ');
 }
 
-function snowmanInner() {
+const GIFTS = [
+  { id: 'hearts', name: 'Сердечки', emoji: '❤️', price: 0, hint: 'стайка сердечек вылетает из конверта' },
+  { id: 'sparks', name: 'Огоньки', emoji: '✨', price: 0, hint: 'золотые огоньки и звёздный дождь' },
+  { id: 'starfall', name: 'Звёздный салют', emoji: '🎆', price: 20, hint: 'салют из звёзд, сердечек и огней' },
+];
+const WISHES = [
+  'Пусть Новый год принесёт больше поводов для смеха, тёплых встреч и вкусных мандаринов!',
+  'Загадай самое смелое желание — в этом году оно точно сбудется ✨',
+  'Пусть дома будет уютно, на столе вкусно, а рядом — самые любимые люди.',
+  'Пусть каждый день нового года будет чуточку волшебнее предыдущего 🎄',
+  'Счастья, здоровья и чтобы всё задуманное собралось под одной ёлкой!',
+];
+function envelopeSvgMarkup() {
   return `
-    <line x1="60" y1="112" x2="18" y2="90" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/>
-    <line x1="60" y1="112" x2="26" y2="101" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/>
-    <line x1="130" y1="112" x2="172" y2="90" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/>
-    <line x1="130" y1="112" x2="164" y2="101" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="95" cy="165" r="48" fill="#f8fcff" stroke="#c3d8ea" stroke-width="2"/>
-    <circle cx="95" cy="108" r="35" fill="#fbfdff" stroke="#c3d8ea" stroke-width="2"/>
-    <circle cx="95" cy="63" r="26" fill="#ffffff" stroke="#c3d8ea" stroke-width="2"/>
-    <path d="M70 52 Q95 32 120 52 L114 34 Q95 22 76 34 Z" fill="#3a4a6b"/>
-    <rect x="67" y="48" width="56" height="9" rx="4" fill="#2c3a57"/>
-    <circle cx="85" cy="61" r="3.2" fill="#1b2438"/><circle cx="105" cy="61" r="3.2" fill="#1b2438"/>
-    <path d="M94 68 L121 73 L95 77 Z" fill="#ff8a3d"/>
-    <circle cx="77" cy="72" r="4.5" fill="#ffb3c1" opacity=".6"/><circle cx="113" cy="72" r="4.5" fill="#ffb3c1" opacity=".6"/>
-    <path d="M68 80 Q95 93 122 80 L124 89 Q95 103 66 89 Z" fill="#ef476f"/>
-    <rect x="72" y="91" width="10" height="28" rx="4" fill="#ef476f" transform="rotate(-8 72 91)"/>
-    <circle cx="95" cy="164" r="4.5" fill="#25324d"/><circle cx="95" cy="184" r="4.5" fill="#25324d"/><circle cx="95" cy="202" r="4.5" fill="#25324d"/>
-  `;
+    <ellipse cx="100" cy="151" rx="80" ry="10" fill="rgba(0,8,25,.3)"/>
+    <g>
+      <rect x="52" y="12" width="96" height="88" rx="8" fill="#fffdf5" stroke="#e2caa0" stroke-width="2"/>
+      <path d="M64 40 L100 20 L136 40" fill="none" stroke="#2f8f5b" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M100 21 L100 44" stroke="#8a5a2b" stroke-width="3"/>
+      <polygon points="100,48 103.6,57.5 114,58 106,64.5 108.6,74.5 100,69 91.4,74.5 94,64.5 86,58 96.4,57.5" fill="#ffd166" stroke="#c9921c" stroke-width="1"/>
+      <path d="M75 80 h50 M84 88 h32" stroke="#e6d5b2" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <rect x="18" y="58" width="164" height="88" rx="10" fill="#f7e3bf" stroke="#d9b97f" stroke-width="2.5"/>
+    <path d="M22 66 L100 112 L178 66" fill="none" stroke="#d9b97f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M21 143 L79 101 M179 143 L121 101" stroke="#e3c793" stroke-width="2.5"/>
+    <path d="M100 74 L124 104 L100 146 L76 104 Z" fill="#ef476f" opacity=".92"/>
+    <path d="M100 84 L116 104 L100 134 L84 104 Z" fill="#ff7a8a" opacity=".62"/>
+    <circle cx="100" cy="106" r="15" fill="#d64242" stroke="#a92f2f" stroke-width="2"/>
+    <path d="M100 113 C93 107 93 101 97 100 C99 99.5 100 101 100 102 C100 101 101 99.5 103 100 C107 101 107 107 100 113 Z" fill="#ffe1e6"/>
+    <g transform="rotate(16 154 108)"><rect x="146" y="92" width="24" height="32" rx="4" fill="#ffd166" stroke="#c9921c" stroke-width="1.5"/><circle cx="158" cy="100" r="3" fill="#fff4dc"/><path d="M154 110 L158 115 L162 110" fill="none" stroke="#a92f2f" stroke-width="2"/></g>
+    <g fill="#fff" opacity=".8"><circle cx="34" cy="46" r="2"/><circle cx="170" cy="40" r="1.6"/><circle cx="150" cy="24" r="1.4"/></g>`;
 }
-function snowmanSVGDataURL() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" width="190" height="230">${snowmanInner()}</svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+function envelopeSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160">${envelopeSvgMarkup()}</svg>`;
 }
-
-function currentSnowmanDrawing() {
-  const g = treeContext();
-  if (g) return g.snowman_drawing || null;
-  return (S.profile && S.profile.snowman_drawing) || null;
-}
-function renderSnowman() {
-  const slot = document.getElementById('snowmanSlot');
+function renderEnvelope() {
+  const slot = document.getElementById('envelopeSlot');
   if (!slot) return;
-  const drawing = currentSnowmanDrawing();
-  if (drawing && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(drawing)) {
-    slot.innerHTML = `<image href="${esc(drawing)}" x="400" y="412" width="190" height="230" preserveAspectRatio="xMidYMid meet" clip-path="url(#snowClip)"/>
-      <rect x="400" y="412" width="190" height="230" rx="14" fill="transparent"/>`;
-  } else {
-    slot.innerHTML = `<g id="snowmanGroup" transform="translate(400,412)">${snowmanInner()}<rect x="0" y="0" width="190" height="230" fill="transparent"/></g>`;
-  }
+  slot.innerHTML = `<ellipse cx="482" cy="626" rx="88" ry="11" fill="rgba(0,8,25,.32)"/>
+    <g transform="translate(392,470) scale(.92)"><g class="env-bob">${envelopeSvgMarkup()}<rect x="0" y="0" width="200" height="160" fill="transparent"/></g></g>`;
 }
 
 function giftsSvg() {
@@ -277,7 +279,7 @@ function buildScene() {
     { a: 380, b: 500, w: 150, r: 28 },
     { a: 440, b: 574, w: 176, r: 31 },
   ];
-  let shape = `<ellipse cx="252" cy="646" rx="252" ry="20" fill="rgba(2,10,28,.35)"/>`;
+  let shape = `<ellipse cx="268" cy="640" rx="290" ry="34" fill="#e8f4ff"/><ellipse cx="268" cy="636" rx="252" ry="24" fill="#f6fcff"/><ellipse cx="260" cy="634" rx="210" ry="16" fill="rgba(120,165,215,.22)"/>`;
   shape += `<rect x="${CX - 24}" y="548" width="48" height="88" rx="10" fill="url(#trunkGrad)"/>`;
   shape += `<path d="M${CX - 24} 552 Q${CX - 12} 566 ${CX - 6} 634 L${CX - 24} 634 Z" fill="rgba(0,0,0,.18)"/>`;
   let snow = '', lights = '', orns = '', sparkles = '';
@@ -334,7 +336,7 @@ function buildScene() {
       const cls = 'lt' + (1 + ((k + i * 2) % 5));
       const dur = (2.2 + ((k + i) % 4) * 0.5).toFixed(1);
       const off = ((k * 0.7 + i * 0.3) % 3).toFixed(1);
-      lights += `<circle class="${cls}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" filter="url(#softGlow)"><animate attributeName="opacity" values=".55;1;.55" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.6" fill="#fff" opacity=".85"/>`;
+      lights += `<circle class="${cls} lhalo" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="14" filter="url(#bulbGlow)" opacity=".35"><animate attributeName="opacity" values=".12;.6;.12" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle class="${cls}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5.4" filter="url(#bulbGlow)"><animate attributeName="opacity" values=".75;1;.75" dur="${dur}s" begin="-${off}s" repeatCount="indefinite"/></circle><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.1" fill="#fff" opacity=".95"/>`;
     }
     // статичные украшения на ярусе
     const ornDefs = [['o1', -0.48, 0.44], ['o2', 0.42, 0.5], ['o3', -0.02, 0.64], ['o4', 0.2, 0.36], ['o1', -0.25, 0.56]];
@@ -342,7 +344,6 @@ function buildScene() {
       const d = ornDefs[(k * 2 + i) % ornDefs.length];
       const oc = d[0], ox = CX + t.w * d[1] + Math.sin(i * 2.1 + k) * 4, oy = t.a + (t.b - t.a) * d[2];
       const rad = 5.5 + ((i + k) % 2) * 1.5;
-      orns += `<g><line x1="${ox.toFixed(1)}" y1="${(oy - rad - 8).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy - rad - 1).toFixed(1)}" stroke="#e8c979" stroke-width="1.2" opacity=".8"/><circle class="${oc}" cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${rad}" opacity=".96"/><rect x="${(ox - 1.8).toFixed(1)}" y="${(oy - rad - 2.4).toFixed(1)}" width="3.6" height="2.8" rx="1" fill="#e8c979"/><circle cx="${(ox - rad * 0.32).toFixed(1)}" cy="${(oy - rad * 0.32).toFixed(1)}" r="${(rad * 0.28).toFixed(1)}" fill="#fff" opacity=".6"/></g>`;
     }
   }
   const sp = [[CX - 86, 176], [CX + 96, 236], [CX - 132, 330], [CX + 144, 410], [CX - 168, 505], [CX + 172, 545], [CX - 40, 88], [CX + 72, 136], [CX - 150, 255], [CX + 154, 330]];
@@ -350,11 +351,11 @@ function buildScene() {
   document.getElementById('treeShape').innerHTML = shape;
   document.getElementById('treeSnow').innerHTML = snow;
   document.getElementById('treeLights').innerHTML = lights;
-  document.getElementById('staticOrns').innerHTML = orns + sparkles;
+  document.getElementById('staticOrns').innerHTML = sparkles;
   document.getElementById('starLayer').innerHTML = `<polygon points="${starPts(CX, 64, 42, 18)}" fill="url(#starGrad)" style="stroke:var(--starStroke)" stroke-width="1.5" stroke-linejoin="round" filter="url(#starGlow)"/><polygon points="${starPts(CX, 64, 24, 10)}" fill="#fff" opacity=".28"/>`;
   document.getElementById('themeExtras').innerHTML = buildThemeExtras(CX, tiers);
   document.getElementById('giftsLayer').innerHTML = giftsSvg();
-  renderSnowman();
+  renderEnvelope();
   renderDecor((S.game && S.game.decor) || S.decorDraft || []);
 }
 
@@ -409,10 +410,6 @@ function buildThemeExtras(CX, tiers) {
       const mx = (xa + xb) / 2, my = y + 16;
       royal += `<path d="M${xa.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${xb.toFixed(1)} ${(y - 6).toFixed(1)}" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" opacity=".9"/><circle cx="${xb.toFixed(1)}" cy="${(y - 6).toFixed(1)}" r="3.6" fill="#ffd166"/><circle cx="${mx.toFixed(1)}" cy="${(my - 1).toFixed(1)}" r="3" fill="#ffe9a8"/>`;
     }
-    for (const f of [-0.56, 0.5]) {
-      const ox = CX + t.w * f, oy = t.a + (t.b - t.a) * 0.47;
-      royal += `<line x1="${ox.toFixed(1)}" y1="${(oy - 22).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy - 15).toFixed(1)}" stroke="#ffd166" stroke-width="2"/><circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="8.5" fill="url(#goldBall)" stroke="#b87a10" stroke-width="1.3"/><circle cx="${(ox - 3).toFixed(1)}" cy="${(oy - 3).toFixed(1)}" r="2.4" fill="#fff" opacity=".7"/>`;
-    }
   }
 
   // NEON: неоновые контуры, орбита, звёзды
@@ -448,7 +445,6 @@ function buildThemeExtras(CX, tiers) {
     const side = i % 2 === 0 ? 1 : -1;
     candy += candyCane(CX + side * (t.w * 0.74), t.b - t.r * 1.5, 26, side);
     const ox = CX - side * t.w * 0.36, oy = t.a + (t.b - t.a) * 0.53;
-    candy += `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="8" fill="#fff" stroke="#ef476f" stroke-width="4" stroke-dasharray="5.5 4.4"/><circle cx="${(ox - 2.5).toFixed(1)}" cy="${(oy - 2.5).toFixed(1)}" r="1.8" fill="#fff"/>`;
   }
   candy += ginger(CX - 116, 372, 1.05) + ginger(CX + 118, 292, 0.95) + ginger(CX - 86, 220, 0.85);
   [[CX - 128, 206], [CX + 136, 380], [CX - 150, 470], [CX + 156, 506]].forEach((p, i) => { candy += bow(p[0], p[1], i % 2 ? '#ef476f' : '#ffd166'); });
@@ -800,7 +796,7 @@ function renderOutfits() {
       const ok = await commitOutfit(cur);
       if (!ok) { S.previewOutfit = g ? (g.outfit || 'classic') : S.profile.active_outfit; applyOutfit(S.previewOutfit); }
       renderOutfits();
-      renderSnowman();
+      renderEnvelope();
     });
   });
   const gift = $('#giftOutfit');
@@ -826,133 +822,114 @@ function renderOutfits() {
 }
 
 /* снеговик */
-function openSnowman() {
+function giftOwned(id) {
+  const g = GIFTS.find(x => x.id === id);
+  return !!(g && (g.price === 0 || (S.profile.gifts || []).includes(id)));
+}
+function openEnvelope() {
+  if (!S.envelopeWish) S.envelopeWish = WISHES[Math.floor(Math.random() * WISHES.length)];
   showModal();
-  if (!S.profile.snowman) {
-    modalContent.innerHTML = `
-      <h2>Снеговик-художник ⛄</h2>
-      <p>Раскрась снеговика как душе угодно — рисунок сохранится на твоей ёлке. Разблокировка навсегда.</p>
-      <div class="snow-preview"><img src="${snowmanSVGDataURL()}" alt="Снеговик"></div>
-      <button class="btn btn-yellow" id="buySnowman">Разблокировать за 15 ⭐</button>
-      <p class="small center muted" style="margin-top:10px">Оплата звёздами Telegram ⭐</p>
-    `;
-    $('#buySnowman').addEventListener('click', () => startPurchase('snowman', async () => {
-      await loadProfile();
-      renderSnowman();
-      openSnowman();
-      toast('Снеговик разблокирован! Рисуй 🎨');
-    }));
-    return;
-  }
+  renderEnvelopeModal();
+}
+function renderEnvelopeModal() {
   modalContent.innerHTML = `
-    <h2>Раскрась снеговика ⛄</h2>
-    <p class="small">Рисуй прямо по снеговику — результат сохранится на ёлке.</p>
-    <div class="canvas-wrap"><canvas id="snowCanvas" width="380" height="460"></canvas></div>
-    <div class="palette" id="snowPalette">
-      ${['#ef476f', '#ff8a3d', '#ffd166', '#62d2a2', '#4cc9f0', '#8b6cff', '#ff7da8', '#1b2438'].map((c, i) => `<button class="swatch ${i === 0 && !S.snowEraser ? 'active' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}
-      <button class="swatch eraser ${S.snowEraser ? 'active' : ''}" data-color="eraser" title="Ластик">🧽</button>
+    <h2 class="center">💌 Письмо с пожеланием</h2>
+    <div class="env-preview">${envelopeSVG()}</div>
+    <div class="env-wish">«${esc(S.envelopeWish)}»</div>
+    <p class="center small" style="margin-top:10px">Внутри конверта — подарок с эффектом. Открой его!</p>
+    <div class="gift-list">
+      ${GIFTS.map(g => {
+        const own = giftOwned(g.id);
+        return `<button class="gift-btn" data-gift="${g.id}">
+          <span class="g-ico">${g.emoji}</span>
+          <span><b>${esc(g.name)}</b><small>${esc(g.hint)}</small></span>
+          <span class="g-price ${g.price === 0 || own ? 'free' : ''}">${g.price === 0 ? 'бесплатно' : (own ? 'твой ✓' : g.price + ' ⭐')}</span>
+        </button>`;
+      }).join('')}
     </div>
-    <div class="brush-row">
-      ${[4, 8, 14].map(b => `<button class="brush-btn ${S.snowBrush === b ? 'active' : ''}" data-brush="${b}"><span class="brush-dot" style="width:${b}px;height:${b}px"></span> ${b}</button>`).join('')}
-    </div>
-    <div class="row-btns">
-      <button class="btn btn-light" id="snowClear">Очистить</button>
-      <button class="btn btn-yellow" id="snowSave">Сохранить</button>
-    </div>
+    <p class="ball-note">Бесплатные эффекты доступны сразу, платный открывается за звёзды и остаётся в твоём инвентаре.</p>
+    <button class="btn btn-light" id="closeEnv">Закрыть</button>
   `;
-  initSnowEditor();
+  modalContent.querySelectorAll('.gift-btn').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.gift;
+    if (giftOwned(id)) {
+      closeModal();
+      playGiftEffect(id);
+      const g = GIFTS.find(x => x.id === id);
+      toast(`${g.emoji} ${g.name}!`);
+    } else {
+      startPurchase('gift:' + id, async () => {
+        await loadProfile();
+        S.profile.gifts = S.profile.gifts || [];
+        renderEnvelopeModal();
+        toast('Подарок открыт — теперь твой!');
+      });
+    }
+  }));
+  $('#closeEnv').addEventListener('click', closeModal);
 }
 
-function initSnowEditor() {
-  const canvas = $('#snowCanvas');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  let drawing = false, last = null;
-
-  function paintBase(useSaved) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, W, H);
-    if (useSaved && S.profile.snowman_drawing) {
-      const im = new Image();
-      im.onload = () => ctx.drawImage(im, 0, 0, W, H);
-      im.src = S.profile.snowman_drawing;
-      return;
+function playGiftEffect(kind) {
+  const box = document.getElementById('giftFx');
+  if (!box) return;
+  box.innerHTML = '';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const make = (cls, vars, text) => {
+    const el = document.createElement('div');
+    el.className = cls;
+    for (const k in vars) el.style.setProperty(k, vars[k]);
+    if (text) el.textContent = text;
+    box.appendChild(el);
+    return el;
+  };
+  if (kind === 'hearts' || kind === 'starfall') {
+    const em = ['❤️', '💖', '💕', '💗', '❤️', '✨'];
+    const n = kind === 'hearts' ? 36 : 20;
+    for (let i = 0; i < n; i++) {
+      make('fx-heart', {
+        '--fs': rnd(20, 40).toFixed(0) + 'px', '--dx': rnd(-220, 220).toFixed(0) + 'px',
+        '--dy': (-rnd(45, 90)).toFixed(0) + 'vh', '--sc': rnd(1.0, 1.8).toFixed(2),
+        '--rot': rnd(-45, 45).toFixed(0) + 'deg', '--dur': rnd(2.3, 3.8).toFixed(2) + 's', '--delay': rnd(0, 0.5).toFixed(2) + 's',
+        left: rnd(20, 80).toFixed(1) + '%',
+      }, em[i % em.length]);
     }
-    ctx.fillStyle = '#eef7ff';
-    ctx.fillRect(0, 0, W, H);
-    // снежинки на фоне
-    let seed = 7;
-    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    ctx.fillStyle = 'rgba(150,190,235,.32)';
-    for (let i = 0; i < 46; i++) {
-      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 1 + rnd() * 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  if (kind === 'sparks' || kind === 'starfall') {
+    const colors = kind === 'starfall' ? ['#ffe066', '#ff7aa2', '#70d6ff', '#fff3c9', '#d99aff', '#ffffff'] : ['#ffd166', '#fff3c9', '#ffe9a8', '#ffb347', '#ffffff'];
+    const n = kind === 'starfall' ? 95 : 64;
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2, dist = rnd(110, kind === 'starfall' ? 460 : 360);
+      make('fx-spark', {
+        '--dx': (Math.cos(ang) * dist).toFixed(0) + 'px', '--dy': (Math.sin(ang) * dist - rnd(40, 160)).toFixed(0) + 'px',
+        '--sz': rnd(4, 10).toFixed(1) + 'px', '--c': colors[i % colors.length], '--dur': rnd(1.5, 3.2).toFixed(2) + 's',
+        '--delay': rnd(0, kind === 'starfall' ? 0.7 : 0.35).toFixed(2) + 's', '--sc': rnd(0.4, 1.1).toFixed(2),
+        left: rnd(42, 58).toFixed(1) + '%', top: rnd(38, 52).toFixed(1) + '%',
+      });
     }
-    const img = new Image();
-    img.onload = () => ctx.drawImage(img, 0, 0, W, H);
-    img.src = snowmanSVGDataURL();
-  }
-  paintBase(true);
-
-  function pos(e) {
-    const r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
-  }
-  function stroke(a, b) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = S.snowEraser ? '#eef7ff' : S.snowColor;
-    ctx.lineWidth = S.snowBrush * 2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
-  canvas.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    drawing = true;
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    last = pos(e);
-    stroke(last, { x: last.x + 0.1, y: last.y + 0.1 });
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (!drawing) return;
-    const p = pos(e);
-    stroke(last, p);
-    last = p;
-  });
-  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { drawing = false; }));
-
-  modalContent.querySelectorAll('#snowPalette .swatch').forEach(b => b.addEventListener('click', () => {
-    modalContent.querySelectorAll('#snowPalette .swatch').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    if (b.dataset.color === 'eraser') { S.snowEraser = true; }
-    else { S.snowEraser = false; S.snowColor = b.dataset.color; }
-  }));
-  modalContent.querySelectorAll('.brush-btn').forEach(b => b.addEventListener('click', () => {
-    modalContent.querySelectorAll('.brush-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    S.snowBrush = parseInt(b.dataset.brush, 10);
-  }));
-  $('#snowClear').addEventListener('click', () => paintBase(false));
-  $('#snowSave').addEventListener('click', async () => {
-    const btn = $('#snowSave');
-    btn.disabled = true;
-    try {
-      const drawingData = canvas.toDataURL('image/png');
-      await api('/api/profile/snowman', { method: 'POST', body: JSON.stringify({ uid: getUid(), drawing: drawingData }) });
-      S.profile.snowman_drawing = drawingData;
-      const g = treeContext();
-      if (g && g.can_edit) g.snowman_drawing = drawingData;
-      renderSnowman();
-      closeModal();
-      toast('Снеговик сохранён на ёлке! ⛄');
-    } catch (e) {
-      btn.disabled = false;
-      if (String(e.message).includes('not_unlocked')) toast('Снеговик ещё не разблокирован');
-      else toast('Не удалось сохранить рисунок :(');
+    if (kind === 'sparks') {
+      const em = ['✨', '🌟', '✨', '⭐', '💫'];
+      for (let i = 0; i < 16; i++) {
+        const ang = Math.random() * Math.PI * 2, dist = rnd(100, 320);
+        make('fx-emoji', {
+          '--dx': (Math.cos(ang) * dist).toFixed(0) + 'px', '--dy': (Math.sin(ang) * dist - rnd(60, 180)).toFixed(0) + 'px',
+          '--fs': rnd(18, 30).toFixed(0) + 'px', '--dur': rnd(1.8, 3).toFixed(2) + 's', '--delay': rnd(0, 0.4).toFixed(2) + 's',
+          '--sc': rnd(0.5, 1), '--rot': rnd(-30, 30).toFixed(0) + 'deg', left: rnd(44, 56).toFixed(1) + '%', top: rnd(40, 50).toFixed(1) + '%',
+        }, em[i % em.length]);
+      }
     }
-  });
+    if (kind === 'starfall') {
+      const em = ['🎆', '🌟', '✨', '💖', '⭐', '💫'];
+      for (let i = 0; i < 28; i++) {
+        const ang = Math.random() * Math.PI * 2, dist = rnd(120, 430);
+        make('fx-emoji', {
+          '--dx': (Math.cos(ang) * dist).toFixed(0) + 'px', '--dy': (Math.sin(ang) * dist - rnd(60, 200)).toFixed(0) + 'px',
+          '--fs': rnd(20, 38).toFixed(0) + 'px', '--dur': rnd(2, 3.4).toFixed(2) + 's', '--delay': rnd(0, 0.8).toFixed(2) + 's',
+          '--sc': rnd(0.5, 1.15), '--rot': rnd(-40, 40).toFixed(0) + 'deg', left: rnd(42, 58).toFixed(1) + '%', top: rnd(38, 52).toFixed(1) + '%',
+        }, em[i % em.length]);
+      }
+    }
+  }
+  setTimeout(() => { if (box) box.innerHTML = ''; }, 5200);
 }
 
 /* рейтинг */
@@ -1074,7 +1051,7 @@ async function viewLanding() {
     <button class="pill-card yellow" id="goCreate"><span class="ico">🎄</span><span><b>Сделать свою ёлку</b><small>Минута, и можно звать друзей</small></span></button>
     <div class="feature-row">
       <button class="feature-btn" id="openOutfits"><span>👗</span> Наряды и фоны</button>
-      <button class="feature-btn" id="openSnowman"><span>⛄</span> Снеговик</button>
+      <button class="feature-btn" id="openEnvelope"><span>💌</span> Конверт</button>
     </div>
     <button class="btn-back" id="landingTop" style="display:block;margin:10px auto 0">🏆 Глобальный рейтинг красоты</button>
     <p class="center small muted" style="margin-top:6px">Пожелания откроются ${fmtReveal(stats.revealAt)}</p>
@@ -1082,7 +1059,7 @@ async function viewLanding() {
   $('#goTable').addEventListener('click', startTableQuiz);
   $('#goCreate').addEventListener('click', viewSize);
   $('#openOutfits').addEventListener('click', openOutfits);
-  $('#openSnowman').addEventListener('click', openSnowman);
+  $('#openEnvelope').addEventListener('click', openEnvelope);
   $('#landingTop').addEventListener('click', () => openLeaderboard('global'));
 }
 
@@ -1128,7 +1105,7 @@ function viewOwnerName() {
     const v = input.value.trim().slice(0, 40);
     if (!v) { toast('Напиши имя'); input.focus(); return; }
     S.ownerName = v; localStorage.setItem('yolka_name', v);
-    startOwnerQuiz();
+    viewCustomQuestions();
   };
   $('#ownerNext').addEventListener('click', next);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') next(); });
@@ -1136,10 +1113,84 @@ function viewOwnerName() {
   setTimeout(() => input.focus(), 60);
 }
 
+function viewCustomQuestions() {
+  S.view = 'customQs';
+  setSubpage(true);
+  if (!Array.isArray(S.customDraft) || !S.customDraft.length) {
+    S.customDraft = [{ prompt: '', options: ['', '', '', ''], correct: 0 }];
+  }
+  renderCustomQuestions();
+}
+function renderCustomQuestions() {
+  const list = S.customDraft;
+  setCard(`
+    <h2 class="center">Свои вопросы ✏️</h2>
+    <p class="center">Добавь пару своих вопросов про себя (до 3) — друзья будут угадывать. Это необязательно, можно оставить пустым.</p>
+    <div id="cqList">
+      ${list.map((q, qi) => `<div class="cq-item" data-i="${qi}">
+        <div class="cq-head"><span>Вопрос ${qi + 1}</span>${list.length > 1 ? `<button class="cq-del" data-del="${qi}" title="Убрать">✕</button>` : ''}</div>
+        <input class="field cq-prompt" maxlength="120" placeholder="Например: Какая у меня любимая игра?" value="${esc(q.prompt)}">
+        ${q.options.map((o, oi) => `<label class="cq-opt">
+          <input type="radio" name="cq_correct_${qi}" value="${oi}" ${q.correct === oi ? 'checked' : ''}>
+          <span class="cq-radio"></span>
+          <input class="field cq-opt-input" maxlength="60" placeholder="Вариант ${oi + 1}" value="${esc(o)}">
+        </label>`).join('')}
+        <div class="cq-hint">Галочка слева — правильный ответ</div>
+      </div>`).join('')}
+    </div>
+    ${list.length < 3 ? '<button class="btn btn-light" id="cqAdd">+ Добавить ещё вопрос</button>' : ''}
+    <button class="btn btn-yellow" id="cqNext">Дальше</button>
+    <button class="btn-back" id="cqBack">← Назад</button>
+  `);
+  card.querySelectorAll('.cq-item').forEach(block => {
+    const qi = parseInt(block.dataset.i, 10);
+    const prompt = block.querySelector('.cq-prompt');
+    prompt.addEventListener('input', () => { S.customDraft[qi].prompt = prompt.value; });
+    block.querySelectorAll('.cq-opt').forEach((label, oi) => {
+      const inp = label.querySelector('.cq-opt-input');
+      inp.addEventListener('input', () => { S.customDraft[qi].options[oi] = inp.value; });
+      const radio = label.querySelector('input[type=radio]');
+      radio.addEventListener('change', () => { if (radio.checked) S.customDraft[qi].correct = oi; });
+    });
+  });
+  card.querySelectorAll('.cq-del').forEach(b => b.addEventListener('click', () => {
+    S.customDraft.splice(parseInt(b.dataset.del, 10), 1);
+    if (!S.customDraft.length) S.customDraft = [{ prompt: '', options: ['', '', '', ''], correct: 0 }];
+    renderCustomQuestions();
+  }));
+  const add = $('#cqAdd');
+  if (add) add.addEventListener('click', () => {
+    if (S.customDraft.length < 3) S.customDraft.push({ prompt: '', options: ['', '', '', ''], correct: 0 });
+    renderCustomQuestions();
+  });
+  $('#cqBack').addEventListener('click', viewOwnerName);
+  $('#cqNext').addEventListener('click', () => {
+    const valid = [];
+    for (let i = 0; i < S.customDraft.length; i++) {
+      const q = S.customDraft[i];
+      const prompt = (q.prompt || '').trim();
+      const opts = (q.options || []).map(o => (o || '').trim());
+      const allEmpty = !prompt && opts.every(o => !o);
+      if (allEmpty) continue;
+      if (!prompt || opts.some(o => !o)) {
+        toast(`Заполни вопрос ${i + 1} полностью: вопрос и 4 варианта`);
+        return;
+      }
+      valid.push({ prompt: prompt.slice(0, 120), options: opts.map(o => o.slice(0, 60)), correct: q.correct || 0 });
+    }
+    S.customDraft = valid.length ? valid : [{ prompt: '', options: ['', '', '', ''], correct: 0 }];
+    startOwnerQuiz();
+  });
+}
 async function startOwnerQuiz() {
   try {
     const bank = await loadQuestions();
-    const qs = shuffle(bank).slice(0, S.size);
+    const custom = (S.customDraft || []).filter(q => (q.prompt || '').trim() && (q.options || []).every(o => (o || '').trim()));
+    const stdCount = Math.max(1, S.size - custom.length);
+    const qs = shuffle(bank).slice(0, stdCount).map(q => ({ id: q.id, prompt: q.prompt, options: q.options }));
+    custom.slice(0, 3).forEach((c, i) => {
+      qs.push({ custom: true, id: 'cq' + (i + 1), prompt: c.prompt.trim().slice(0, 120), options: c.options.map(o => o.trim().slice(0, 60)) });
+    });
     S.quiz = { mode: 'owner', qs, answers: Array(qs.length).fill(null), idx: 0 };
     renderQuiz();
   } catch (e) { toast('Не получилось загрузить вопросы'); }
@@ -1183,7 +1234,7 @@ async function finishQuiz() {
   if (quiz.mode === 'owner') {
     setCard(`<div class="center"><div class="spinner"></div><p>Собираем твою ёлку…</p></div>`);
     try {
-      const payload = { name: S.ownerName, uid: getUid(), answers: quiz.qs.map((q, i) => ({ qid: q.id, choice: quiz.answers[i] })) };
+      const payload = { name: S.ownerName, uid: getUid(), answers: quiz.qs.map((q, i) => q.custom ? ({ custom: { prompt: q.prompt, options: q.options }, choice: quiz.answers[i] }) : ({ qid: q.id, choice: quiz.answers[i] })) };
       const res = await api('/api/games', { method: 'POST', body: JSON.stringify(payload) });
       S.lastGameId = res.id;
       localStorage.setItem('yolka_last_game', res.id);
@@ -1283,7 +1334,7 @@ function renderTree(g) {
     <div class="link-box" id="copyLink" title="Нажми, чтобы скопировать">${esc(shareUrl(g.id))}</div>
     <div class="feature-row">
       <button class="feature-btn" id="openOutfits"><span>👗</span> Наряды и фоны</button>
-      <button class="feature-btn" id="openSnowman"><span>⛄</span> Снеговик</button>
+      <button class="feature-btn" id="openEnvelope"><span>💌</span> Конверт</button>
     </div>
     ${g.can_edit ? '<button class="btn btn-light" id="openDecor">🧸 Нарядить ёлку</button>' : ''}
     <button class="btn btn-light" id="joinGuess">🎁 Хочу угадать эту ёлку</button>
@@ -1291,7 +1342,7 @@ function renderTree(g) {
   `);
   bindShare(g.id, g.name);
   $('#openOutfits').addEventListener('click', openOutfits);
-  $('#openSnowman').addEventListener('click', openSnowman);
+  $('#openEnvelope').addEventListener('click', openEnvelope);
   const btnDecor = $('#openDecor');
   if (btnDecor) btnDecor.addEventListener('click', startDecor);
   $('#joinGuess').addEventListener('click', () => { location.hash = `#/g/${g.id}`; });
@@ -1387,7 +1438,7 @@ async function friendRoute(id) {
   applyOutfit(g.outfit || 'classic');
   renderOrnaments(g.ornaments);
   renderDecor(g.decor || []);
-  renderSnowman();
+  renderEnvelope();
   viewFriendIntro();
 }
 
@@ -1627,7 +1678,7 @@ function initCorners() {
   $('#modalClose').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-  document.getElementById('snowmanSlot').addEventListener('click', () => { if (!S.decorMode) openSnowman(); });
+  document.getElementById('envelopeSlot').addEventListener('click', () => { if (!S.decorMode) openEnvelope(); });
 }
 
 /* ================= СТАРТ ================= */
