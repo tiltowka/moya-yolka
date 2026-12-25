@@ -216,8 +216,8 @@ body[data-outfit="royal"] #fxCanvas { opacity: 1; }
 @keyframes snowFall { 0% { transform: translate3d(0,-6vh,0); } 100% { transform: translate3d(3vw, 112vh, 0); } }
 
 .hill { position: absolute; left: -12%; right: -12%; pointer-events: none; }
-.hill.h1 { bottom: -14vh; height: 40vh; z-index: 2; background: linear-gradient(180deg, #c7e2f5, #9cc4e2); border-radius: 50% 50% 0 0 / 46% 46% 0 0; box-shadow: 0 -12px 40px rgba(130,190,240,.18); }
-.hill.h2 { bottom: -16vh; height: 30vh; z-index: 3; background: linear-gradient(180deg, #f7fcff, #dcedfb); border-radius: 50% 50% 0 0 / 62% 62% 0 0; }
+.hill.h1 { left: 0; right: 0; bottom: 0; height: 23vh; z-index: 2; background: linear-gradient(180deg, #c7e2f5, #a9cee6); border-radius: 0; }
+.hill.h2 { left: 0; right: 0; bottom: 0; height: 10vh; z-index: 3; background: linear-gradient(180deg, #eaf6ff, #f8fcff); border-radius: 0; }
 
 /* углы */
 .corner {
@@ -554,8 +554,8 @@ textarea.field { resize: none; min-height: 92px; line-height: 1.35; }
   body { overflow-y: auto; }
   #app { height: auto; min-height: 100dvh; overflow: visible; padding-bottom: 22px; }
   .hill { position: fixed; }
-  .hill.h1 { height: 26vh; bottom: -9vh; }
-  .hill.h2 { height: 20vh; bottom: -11vh; }
+  .hill.h1 { height: 30vh; bottom: 0; }
+  .hill.h2 { height: 14vh; bottom: 0; }
   .moon { width: 60px; height: 60px; right: 16vw; top: 7vh; opacity: .75; }
   .aurora { position: fixed; }
   .aurora.a1 { width: 110vw; height: 80vw; }
