@@ -1502,7 +1502,7 @@ async function friendRoute(id) {
   S.decorMode = false; treeSvg.classList.remove('decor-mode');
   setSubpage(true);
   setCard(`<div class="center"><div class="spinner"></div></div>`);
-  const stillHere = () => S.view === 'friendIntro' && location.hash.indexOf('#/g/' + id) === 0;
+  const stillHere = () => S.view === 'friendIntro' && (location.hash.indexOf('#/g/' + id) === 0 || new URLSearchParams(location.search).get('g') === id);
   let g;
   try { g = await api(`/api/games/${id}?uid=${encodeURIComponent(getUid())}`); } catch (e) {
     if (!stillHere()) return;
