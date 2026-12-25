@@ -227,8 +227,8 @@ function envelopeSVG() {
 function renderEnvelope() {
   const slot = document.getElementById('envelopeSlot');
   if (!slot) return;
-  slot.innerHTML = `<ellipse cx="482" cy="626" rx="88" ry="11" fill="rgba(0,8,25,.32)"/>
-    <g transform="translate(392,470) scale(.92)"><g class="env-bob">${envelopeSvgMarkup()}<rect x="0" y="0" width="200" height="160" fill="transparent"/></g></g>`;
+  slot.innerHTML = `<ellipse cx="482" cy="629" rx="86" ry="8" fill="rgba(0,8,25,.28)"/>
+    <g transform="translate(392,476) scale(.92)"><g class="env-bob">${envelopeSvgMarkup()}<rect x="0" y="0" width="200" height="160" fill="transparent"/></g></g>`;
 }
 
 function giftsSvg() {
@@ -274,7 +274,7 @@ function buildScene() {
     { a: 218, b: 312, w: 92, r: 22 }, { a: 268, b: 370, w: 110, r: 24 }, { a: 322, b: 434, w: 130, r: 26 },
     { a: 380, b: 500, w: 150, r: 28 }, { a: 440, b: 574, w: 176, r: 31 },
   ];
-    const ground = `<path d="M0 650 Q55 618 170 613 Q250 609 330 616 Q450 626 600 598 L600 690 L0 690 Z" fill="#c7e2f5"/><path d="M0 666 Q140 642 280 653 Q440 667 600 638 L600 690 L0 690 Z" fill="#dbeefc" opacity=".85"/><ellipse cx="255" cy="631" rx="235" ry="15" fill="rgba(70,120,170,.28)"/><ellipse cx="255" cy="628" rx="190" ry="10" fill="rgba(30,70,110,.2)"/>`;
+        const ground = `<ellipse cx="255" cy="630" rx="235" ry="9" fill="rgba(70,120,170,.22)"/><ellipse cx="255" cy="628" rx="185" ry="6" fill="rgba(30,70,110,.16)"/>`;
   const tree = `<g transform="translate(-64,25) scale(1.15,0.92)">${window.TREE_REAL_SVG || ''}</g>`;
   let sparkles = '';
   const sp = [[CX - 140, 170], [CX + 150, 235], [CX - 186, 335], [CX + 196, 420], [CX - 214, 505], [CX + 218, 548], [CX - 52, 82], [CX + 88, 128], [CX - 208, 250], [CX + 212, 330]];
