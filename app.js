@@ -879,7 +879,7 @@ function renderEnvelopeModal() {
     send.disabled = true;
     try {
       const res = await api('/api/wishes/send', { method: 'POST', body: JSON.stringify({ uid: getUid(), game_id: '', text, from_name: fromName, gift: S.wishGift || '' }) });
-      const link = `https://t.me/moya_yolka_tilto_bot?startapp=w_${res.id}`;
+      const link = `https://t.me/moya_yolka_tilto_bot?start=w_${res.id}`;
       const gd = GIFTS.find(x => x.id === S.wishGift);
       const giftLine = gd ? `\n🎁 Внутри подарок: ${gd.emoji} ${gd.name}` : '';
       const shareText = `💌 Пожелание от ${fromName}:\n«${text}»${giftLine}\n\n🎄 Открой конверт по ссылке — внутри подарок и своя ёлка: ${link}`;
@@ -1058,7 +1058,7 @@ async function loadLeaderboard(tab) {
 }
 
 /* ================= ССЫЛКИ / ШАРИНГ ================= */
-function shareUrl(gid) { return `https://t.me/moya_yolka_tilto_bot?startapp=g_${gid}`; }
+function shareUrl(gid) { return `https://t.me/moya_yolka_tilto_bot?start=g_${gid}`; }
 function shareLink(url, text) {
   const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(share); return; } catch (e) {} }
@@ -1772,8 +1772,13 @@ async function init() {
   });
   const sp = startParamValue();
   const mg = /^g_([a-z0-9]+)/.exec(sp);
+  const qg = new URLSearchParams(location.search).get('g');
   if (mg) {
     await friendRoute(mg[1]);
+    return;
+  }
+  if (qg && /^[a-z0-9]{4,16}$/.test(qg)) {
+    await friendRoute(qg);
     return;
   }
   const mw = /^w_(\d+)/.exec(sp);
