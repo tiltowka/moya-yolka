@@ -10,9 +10,11 @@
   --bg1: #0a1638; --bg2: #081231; --bg3: #050b1f;
   --glowA: #132c63; --glowB: #10204d;
   --ink: #f2f7ff; --ink-muted: #b6c9ee;
+  --t1: #0b4935; --t2: #176344; --t3: #34865d; --t4: #64b77a;
 }
 /* бесплатный наряд «Дед Мороз летит» */
 body[data-outfit="santa"] {
+  --t1: #5a1220; --t2: #8f1d2c; --t3: #c23c3c; --t4: #e85858;
   --tierA1: #e85858; --tierA2: #8f1d2c; --tierB1: #d14141; --tierB2: #741522;
   --star1: #fff6c9; --star2: #ffd45c; --star3: #d99a1c; --starStroke: #c98f1a;
   --light1: #ffd166; --light2: #ffffff; --light3: #ff9f6b; --light4: #ffe08a; --light5: #ff7a90;
@@ -44,6 +46,7 @@ body[data-outfit="royal"] {
 }
 /* бесплатный наряд «Пряничная сказка» */
 body[data-outfit="candy"] {
+  --t1: #0b4935; --t2: #176344; --t3: #34865d; --t4: #64b77a;
   --tierA1: #4fd88c; --tierA2: #1d7d55; --tierB1: #3cc278; --tierB2: #166845;
   --star1: #fff3c9; --star2: #ffd166; --star3: #e09a1f; --starStroke: #d99f22;
   --light1: #ff6b6b; --light2: #fff3c9; --light3: #ffd166; --light4: #ff9fbf; --light5: #7ff0cf;
@@ -54,6 +57,7 @@ body[data-outfit="candy"] {
   --glowA: #4a1d4a; --glowB: #33184a;
 }
 body[data-outfit="neon"] {
+  --t1: #0c154d; --t2: #141a5e; --t3: #1f63d0; --t4: #1be7ff;
   --tierA1: #1be7ff; --tierA2: #0b3d82; --tierB1: #2a7bff; --tierB2: #141a5e;
   --star1: #ffe9ff; --star2: #ff6ee7; --star3: #a43bff; --starStroke: #ff4fd8;
   --light1: #ff4fd8; --light2: #3df5ff; --light3: #c8ff4d; --light4: #ff8a3d; --light5: #b16bff;
@@ -64,6 +68,7 @@ body[data-outfit="neon"] {
   --glowA: #2a1160; --glowB: #141a66;
 }
 body[data-outfit="ice"] {
+  --t1: #4a82a8; --t2: #6aa7d4; --t3: #a9d6ef; --t4: #e2f7ff;
   --tierA1: #e2f7ff; --tierA2: #7fb5d9; --tierB1: #c4ebfc; --tierB2: #5f9cc7;
   --star1: #ffffff; --star2: #cfefff; --star3: #8fc8f0; --starStroke: #7fb4dd;
   --light1: #ffffff; --light2: #8fdcff; --light3: #c9b8ff; --light4: #a5f3ff; --light5: #dff6ff;
@@ -211,8 +216,8 @@ body[data-outfit="royal"] #fxCanvas { opacity: 1; }
 @keyframes snowFall { 0% { transform: translate3d(0,-6vh,0); } 100% { transform: translate3d(3vw, 112vh, 0); } }
 
 .hill { position: absolute; left: -12%; right: -12%; pointer-events: none; }
-.hill.h1 { bottom: -10vh; height: 30vh; z-index: 2; background: linear-gradient(180deg, #c7e2f5, #9cc4e2); border-radius: 50% 50% 0 0 / 46% 46% 0 0; box-shadow: 0 -12px 40px rgba(130,190,240,.18); }
-.hill.h2 { bottom: -12vh; height: 23vh; z-index: 3; background: linear-gradient(180deg, #f7fcff, #dcedfb); border-radius: 50% 50% 0 0 / 62% 62% 0 0; }
+.hill.h1 { bottom: -14vh; height: 40vh; z-index: 2; background: linear-gradient(180deg, #c7e2f5, #9cc4e2); border-radius: 50% 50% 0 0 / 46% 46% 0 0; box-shadow: 0 -12px 40px rgba(130,190,240,.18); }
+.hill.h2 { bottom: -16vh; height: 30vh; z-index: 3; background: linear-gradient(180deg, #f7fcff, #dcedfb); border-radius: 50% 50% 0 0 / 62% 62% 0 0; }
 
 /* углы */
 .corner {
@@ -245,7 +250,7 @@ body[data-outfit="royal"] #fxCanvas { opacity: 1; }
 }
 .hero span { display: block; color: #ffd166; }
 body.subpage .hero { display: none; }
-#treeSvg { height: min(79vh, 46vw); width: auto; max-width: 50vw; display: block; overflow: visible; }
+#treeSvg { height: min(79vh, 46vw); width: auto; max-width: 50vw; display: block; overflow: hidden; }
 body.subpage #treeSvg { height: min(88vh, 51vw); }
 #treeSvg.decor-mode { cursor: crosshair; }
 #treeSvg.decor-mode #snowmanSlot { pointer-events: none; }
@@ -549,8 +554,8 @@ textarea.field { resize: none; min-height: 92px; line-height: 1.35; }
   body { overflow-y: auto; }
   #app { height: auto; min-height: 100dvh; overflow: visible; padding-bottom: 22px; }
   .hill { position: fixed; }
-  .hill.h1 { height: 20vh; bottom: -7vh; }
-  .hill.h2 { height: 15vh; bottom: -9vh; }
+  .hill.h1 { height: 26vh; bottom: -9vh; }
+  .hill.h2 { height: 20vh; bottom: -11vh; }
   .moon { width: 60px; height: 60px; right: 16vw; top: 7vh; opacity: .75; }
   .aurora { position: fixed; }
   .aurora.a1 { width: 110vw; height: 80vw; }
