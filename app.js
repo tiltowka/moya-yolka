@@ -103,7 +103,18 @@ function userFirstName() {
   return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || '';
 }
 
-const API_BASE = String(window.YOLKA_API || '').replace(/\/+$/, '');
+let API_BASE = String(window.YOLKA_API || '').replace(/\/+$/, '');
+async function refreshApiBase() {
+  const getTxt = async (url, opts) => { const r = await fetch(url, opts); return r.ok ? r : null; };
+  try {
+    const r = await getTxt('https://api.github.com/repos/tiltowka/moya-yolka/contents/config.js?t=' + Date.now(), { cache: 'no-store' });
+    if (r) { const j = await r.json(); const txt = atob((j.content || '').replace(/\s/g, '')); const m = txt.match(/YOLKA_API\s*=\s*"([^"]+)"/); if (m && m[1]) { API_BASE = m[1].replace(/\/+$/, ''); return; } }
+  } catch (e) {}
+  try {
+    const r = await getTxt('https://raw.githubusercontent.com/tiltowka/moya-yolka/main/config.js?t=' + Date.now(), { cache: 'no-store' });
+    if (r) { const txt = await r.text(); const m = txt.match(/YOLKA_API\s*=\s*"([^"]+)"/); if (m && m[1]) API_BASE = m[1].replace(/\/+$/, ''); }
+  } catch (e) {}
+}
 async function api(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (tg && tg.initData) headers['X-Init-Data'] = tg.initData;
@@ -1788,6 +1799,7 @@ async function init() {
   initCorners();
   buildScene();
   window.addEventListener('hashchange', route);
+  await Promise.race([refreshApiBase(), new Promise(r => setTimeout(r, 1400))]);
   loadProfile().then(() => {
     if (!treeContext() && S.view === 'landing') applyOutfit(S.profile.active_outfit || 'classic');
   });
