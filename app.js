@@ -912,16 +912,26 @@ function renderEnvelopeModal() {
     if (!game_id) { toast('Выбери, кому отправить'); return; }
     const fromName = (fromInput && fromInput.value.trim()) || 'Друг';
     if (game_id === '__share__') {
-      const appLink = 'https://t.me/moya_yolka_tilto_bot?start=wish';
-      const gd = GIFTS.find(x => x.id === S.wishGift);
-      const giftLine = gd ? `\n🎁 Подарок: ${gd.emoji} ${gd.name} — открой конверт в приложении, чтобы он сработал!` : '';
-      const shareText = `💌 Пожелание от ${fromName}:\n«${text}»${giftLine}\n\n🎄 Открой «Мою Ёлку»: ${appLink}`;
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(appLink)}&text=${encodeURIComponent(shareText)}`;
-      toast('Открываю чаты Телеграма…');
-      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); return; } catch (e) {} }
-      if (tg && tg.openLink) { try { tg.openLink(shareUrl); return; } catch (e) {} }
-      const w = window.open(shareUrl, '_blank');
-      if (!w) window.location.href = shareUrl;
+      send.disabled = true;
+      try {
+        const res = await api('/api/wishes/send', { method: 'POST', body: JSON.stringify({ uid: getUid(), game_id: '', text, from_name: fromName, gift: S.wishGift || '' }) });
+        const link = `https://t.me/moya_yolka_tilto_bot?startapp=w_${res.id}`;
+        const gd = GIFTS.find(x => x.id === S.wishGift);
+        const giftLine = gd ? `\n🎁 Внутри подарок: ${gd.emoji} ${gd.name}` : '';
+        const shareText = `💌 Пожелание от ${fromName}:\n«${text}»${giftLine}\n\n🎄 Открой конверт по ссылке — там подарок и своя ёлка: ${link}`;
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+        S.wishDraft.text = ''; if (ta) ta.value = '';
+        toast('Открываю чаты Телеграма…');
+        if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(shareUrl); send.disabled = false; return; } catch (e) {} }
+        if (tg && tg.openLink) { try { tg.openLink(shareUrl); send.disabled = false; return; } catch (e) {} }
+        const w = window.open(shareUrl, '_blank');
+        if (!w) window.location.href = shareUrl;
+      } catch (e) {
+        const m = String(e.message || '');
+        if (m.includes('gift_not_owned')) toast('Сначала купи этот подарок за звёзды');
+        else toast('Не получилось создать ссылку :(');
+      }
+      send.disabled = false;
       return;
     }
     send.disabled = true;
@@ -964,6 +974,31 @@ function renderEnvelopeModal() {
   $('#closeEnv').addEventListener('click', closeModal);
 }
 
+function showReceivedEnvelope(w) {
+  showModal();
+  const gd = w.gift ? GIFTS.find(x => x.id === w.gift) : null;
+  modalContent.innerHTML = `
+    <h2 class="center">💌 Тебе письмо!</h2>
+    <div class="env-preview">${envelopeSVG()}</div>
+    <p class="center" style="color:#ffd166;font-weight:900;margin:8px 0 0">От: ${esc(w.from_name || 'Друг')}</p>
+    <div class="env-wish">«${esc(w.text)}»</div>
+    ${gd ? `<button class="btn btn-gift" id="recvGiftBtn">${gd.emoji} Открыть подарок: ${esc(gd.name)}</button><p class="ball-note">Подарок внутри конверта — нажми, и он сработает!</p>` : ''}
+    <button class="btn btn-yellow" id="recvCreate">🎄 Создать свою ёлку</button>
+    <button class="btn btn-light" id="recvClose">Закрыть</button>
+  `;
+  const gb = $('#recvGiftBtn');
+  if (gb) gb.addEventListener('click', () => { playGiftEffect(w.gift); gb.textContent = 'Подарок открыт ✓'; gb.disabled = true; });
+  $('#recvCreate').addEventListener('click', () => {
+    closeModal();
+    S.wishDraft = { text: '', from: '', to: '' };
+    S.view = 'landing';
+    viewSize();
+  });
+  $('#recvClose').addEventListener('click', closeModal);
+}
+function startParamValue() {
+  try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) { return ''; }
+}
 function playGiftEffect(kind) {
   const box = document.getElementById('giftFx');
   if (!box) return;
@@ -1091,7 +1126,7 @@ async function loadLeaderboard(tab) {
 }
 
 /* ================= ССЫЛКИ / ШАРИНГ ================= */
-function shareUrl(gid) { return `https://t.me/moya_yolka_tilto_bot?start=g_${gid}`; }
+function shareUrl(gid) { return `https://t.me/moya_yolka_tilto_bot?startapp=g_${gid}`; }
 function shareLink(url, text) {
   const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(share); return; } catch (e) {} }
@@ -1803,6 +1838,23 @@ async function init() {
   loadProfile().then(() => {
     if (!treeContext() && S.view === 'landing') applyOutfit(S.profile.active_outfit || 'classic');
   });
+  const sp = startParamValue();
+  const mg = /^g_([a-z0-9]+)/.exec(sp);
+  if (mg) {
+    await friendRoute(mg[1]);
+    return;
+  }
+  const mw = /^w_(\d+)/.exec(sp);
+  const qw = new URLSearchParams(location.search).get('w');
+  const wid = mw ? mw[1] : (/^\d+$/.test(qw || '') ? qw : null);
+  if (wid) {
+    try {
+      const wish = await api('/api/wishes/view?id=' + encodeURIComponent(wid));
+      await route();
+      showReceivedEnvelope(wish);
+      return;
+    } catch (e) {}
+  }
   await route();
 }
 init();
