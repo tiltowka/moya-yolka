@@ -1,1 +1,1 @@
-window.YOLKA_API = "https://bddb732dc86e6551-37-45-145-56.serveousercontent.com";
+window.YOLKA_API = "https://179c4cb67e83b744-37-45-145-56.serveousercontent.com";
